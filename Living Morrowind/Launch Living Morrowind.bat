@@ -27,11 +27,27 @@ rem ---- First-time setup: API key -------------------------------------------
 if exist ".env" goto :haveenv
 echo First-time setup: Living Morrowind needs a Google Gemini API key.
 echo Get one for free at https://aistudio.google.com/  - "Get API key"
+echo (An OpenRouter key from https://openrouter.ai/keys also works, for paid models.)
 echo.
 set "APIKEY="
-set /p "APIKEY=Paste your Gemini API key here and press Enter: "
+set /p "APIKEY=Paste your API key here and press Enter: "
 if not defined APIKEY goto :nokey
+if /i "%APIKEY:~0,6%"=="sk-or-" goto :openrouter
 > ".env" echo GEMINI_API_KEY=%APIKEY%
+goto :savedkey
+
+:openrouter
+echo.
+echo That is an OpenRouter key. OpenRouter is paid per reply.
+echo Pick a model at https://openrouter.ai/models and copy its ID (provider/model-name).
+set "ORMODEL="
+set /p "ORMODEL=Paste the model ID here and press Enter: "
+if not defined ORMODEL goto :nokey
+> ".env" echo AI_PROVIDER=openrouter
+>> ".env" echo OPENROUTER_API_KEY=%APIKEY%
+>> ".env" echo OPENROUTER_MODEL=%ORMODEL%
+
+:savedkey
 echo.
 echo Saved your key to .env in this folder. Edit or delete that file to change it.
 echo.

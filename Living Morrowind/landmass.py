@@ -57,7 +57,7 @@ LANDMASSES = {
         "summary": (
             "Solstheim is a frozen island of pine forest, snowfields and glaciers. The Nordic Skaal live in "
             "their village in harmony with the All-Maker, the Imperial Legion holds Fort Frostmoth, and the "
-            "East Empire Company runs the ebony mining colony of Raven Rock. Thirsk mead hall stands on a lake "
+            "East Empire Company has its eye on the island's ebony. Thirsk mead hall stands on a lake "
             "in the north."
         ),
         "climate": "biting cold, snow, blizzards, icy sea wind and long grey skies; never volcanic ash",
@@ -66,7 +66,7 @@ LANDMASSES = {
         "flora": "holly berries, belladonna, wolfsbane, heather and pine",
         "travel": "ships to and from Khuul and Ebonheart, and long treks on foot through the snow",
         "religion": "the Skaal faith in the All-Maker and nature spirits, Nordic tradition, and the Imperial Cult at Fort Frostmoth",
-        "powers": "the Skaal, the Imperial Legion at Fort Frostmoth, the East Empire Company at Raven Rock, and the Nords of Thirsk",
+        "powers": "the Skaal, the Imperial Legion at Fort Frostmoth, the East Empire Company, and the Nords of Thirsk",
         "drink": "mead or Nord mead",
         "foreigners": "Mainlanders, Imperials and Dunmer are outsiders here; the Skaal are wary of anyone who disrespects the land.",
         "not_here": [

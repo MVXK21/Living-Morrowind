@@ -4,6 +4,15 @@ AI-driven NPCs, creatures and narrator for **OpenMW**, packaged as a drop-in **M
 
 Talk to anyone in the world in your own words, right inside the normal dialogue menu. NPCs remember you, react to your gear, bounty, deeds and surroundings, trade and hand over items, and an evolving narrator chronicles your journey.
 
+## What's new in 1.2.0
+
+- **A lore library, scoped to each NPC:** about 400 short entries written from [UESP](https://en.uesp.net) cover history, the Tribunal and the Daedra, the Great Houses and guilds, towns and regions, daily life, creatures, magic and the Dwemer, for Vvardenfell, Solstheim, Tamriel Rebuilt's mainland, Skyrim: Home of the Nords and Project Cyrodiil. Each reply gets only the few entries that fit the topic and the speaker: their faction and rank, skills, class, race and home town decide what they know, so a farmer gives you the common tale and a Telvanni master the scholar's version.
+- **Knowledge cutoff of 3E 427:** NPCs know the world as it stands when you arrive, and never speak of later eras. Big events of 3E 427 (the Nerevarine, the Hortator, Dagoth Ur, Mournhold, Raven Rock, the Bloodmoon) become news only once your journal shows they happened, and local rumours stop once their quest is done.
+- **NPCs know their own faction and rank,** which they didn't before.
+- **Optional OpenRouter support** for paid models of your choice; free Gemini stays the default. Thinking models are kept fast and cheap by default (`OPENROUTER_REASONING`).
+- **Dunmer slang stays with the Dunmer:** only Dark Elves say sera, muthsera, n'wah, s'wit or call you outlander.
+- **Fixes:** the landmass map no longer ends up empty when MO2's OpenMW Player saves `openmw.cfg` without its plugin list (it falls back to MO2's `loadorder.txt`), and saving the game no longer sends the daemon a message too long for `openmw.log`, so saves are recorded reliably. NPCs no longer echo raw game placeholders like `%PCRace` from Tamriel Rebuilt lines, and Tamriel Data races show their real names (Reachman, not `T_Sky_Reachman`).
+
 ## What's new in 1.1.0
 
 - **Chat in the vanilla dialogue menu:** click the `* Chat *` topic, click the input bar, and type. Replies appear in the normal dialogue history, and regular topics stay available.
@@ -68,11 +77,36 @@ Without MO2 the daemon reads `openmw.cfg` and `openmw.log` from OpenMW's standar
 
 If yours are elsewhere, set `OPENMW_CFG=` and `OPENMW_LOG=` in `.env`.
 
+**If NPCs never answer on a manual install** (for example, the game on D: and `openmw.log` on C:): the daemon window shows `Detected active OpenMW log: <path>` at startup. If that's missing or wrong, add your real paths to `.env`, with forward slashes, then restart the launcher:
+
+```
+OPENMW_LOG=C:/Users/<you>/Documents/My Games/OpenMW/openmw.log
+OPENMW_CFG=C:/Users/<you>/Documents/My Games/OpenMW/openmw.cfg
+```
+
 ### Linux and macOS (untested)
 
 The `.bat` launcher is Windows-only. Install the mod as above, copy `env_template.txt` to `.env` and add your Gemini API key, then run `python3 main.py` in the mod folder. This should work but hasn't been tested on those systems yet; please open an issue if it doesn't.
 
 **Coming from Sentient Morrowind?** Copy `scripts/sentient_morrowind/worlds/` from the old mod into `scripts/living_morrowind/worlds/` and your saves keep their NPC memories.
+
+## Optional: other models through OpenRouter (paid)
+
+Free Google Gemini is the default. To use a different model, create a key at [OpenRouter](https://openrouter.ai/keys) and pick a model ID at [openrouter.ai/models](https://openrouter.ai/models). OpenRouter is paid per reply at the chosen model's price.
+
+Enter the `sk-or-` key when `Launch Living Morrowind.bat` asks for a key (delete `.env` first to be asked again) and it will ask for the model ID, or set it in `.env` yourself:
+
+```
+AI_PROVIDER=openrouter
+OPENROUTER_API_KEY=sk-or-...
+OPENROUTER_MODEL=provider/model-name
+OPENROUTER_FALLBACK_MODEL=provider/other-model   # optional
+OPENROUTER_REASONING=none                        # optional: none (default), low, medium, high, or default
+```
+
+`none` turns off a thinking model's hidden reasoning, which keeps NPC replies fast and cheap. If a model can't turn it off, Living Morrowind gives it extra room to think and answer.
+
+Set `AI_PROVIDER=gemini` to switch back. Existing `.env` files with only `GEMINI_API_KEY` keep working unchanged.
 
 ## Repository layout
 
@@ -97,11 +131,12 @@ See [`Living Morrowind/README.txt`](Living%20Morrowind/README.txt) for customiza
 ## Building a release
 
 ```
-python build_release.py 1.1.0
+python build_release.py 1.2.0
 ```
 
 ## Credits
 
 - **BooskTheBold**: author of [Sentient Morrowind](https://www.nexusmods.com/morrowind/mods/60221), the original mod this is built on: the AI daemon, OpenMW Lua scripts, dialogue UI, memory system and prompt design. Released with open permissions; please support the original.
 - Living Morrowind changes (landmass awareness, in-menu chat, MO2 packaging, fixes): MVXK21.
+- The lore library (`Living Morrowind/lore/`) is adapted from the [Unofficial Elder Scrolls Pages (UESP)](https://en.uesp.net), written in our own words and licensed under [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/); see `Living Morrowind/lore/README.md`. This licence covers only that folder.
 - Landmass detection reads data from [Tamriel Rebuilt](https://www.tamriel-rebuilt.org/), [Project Cyrodiil and Skyrim: Home of the Nords](https://www.project-tamriel.com/), and Tomb of the Snow Prince when they're in your load order; no files from those mods are included.

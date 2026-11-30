@@ -1,0 +1,50 @@
+LIVING MORROWIND 1.2.0: NEXUS UPDATE NOTES
+==========================================
+
+File to upload:  dist/Living Morrowind 1.2.0 Nexus.zip
+Page text:       nexus-description.txt (full page, BBCode, with a "What's new in 1.2.0" section)
+Short summary:   nexus-summary.txt
+
+
+1. CHANGELOG (paste into the 1.2.0 changelog on Nexus)
+------------------------------------------------------
+
+- New lore library: about 400 short entries written from UESP (history, the Tribunal and the Daedra, the Great Houses and guilds, towns and regions, daily life, creatures, magic and the Dwemer).
+- Lore is scoped to each NPC: their faction and rank, skills, class, race and home town decide what they know. NPCs outside their depth say so.
+- Lore for every land: Vvardenfell, Solstheim, mainland Morrowind (Tamriel Rebuilt), Skyrim (Skyrim: Home of the Nords) and Cyrodiil (Project Cyrodiil), with a summary of each town for its own people.
+- Knowledge cutoff of 3E 427: NPCs never talk about later eras.
+- Big events of 3E 427 (the Nerevarine, the Hortator, Dagoth Ur, the news from Mournhold, Raven Rock, the Bloodmoon) become news once your journal shows them. Local rumours end once their quest is done.
+- NPCs now know their own faction and rank.
+- Optional OpenRouter support for paid models of your choice. Free Gemini is still the default. Paste an OpenRouter key (sk-or-...) into the same key file and the launcher asks for a model ID.
+- Only Dunmer use Dunmeri words (sera, muthsera, n'wah, s'wit, outlander).
+- Fixed: the landmass map could end up empty when MO2's OpenMW Player saved its config without a plugin list. It now falls back to MO2's load order.
+- Fixed: saving the game could send the AI daemon a message too long for OpenMW's log, so some saves weren't recorded.
+- Fixed: NPCs could repeat raw game placeholders such as "%PCRace" picked up from Tamriel Rebuilt dialogue; existing memories are cleaned up automatically.
+- Fixed: Tamriel Data races (such as Reachmen) are now known by their proper names.
+
+
+2. UPLOADING TO NEXUS (for you)
+-------------------------------
+
+1. On the mod's page, open the file manager and add a new file:
+   - File: dist/Living Morrowind 1.2.0 Nexus.zip
+   - Name: Living Morrowind 1.2.0
+   - Version: 1.2.0
+   - Category: Main file
+   - Mark it as an update of the 1.1.0 file so the old one moves to Old versions.
+2. Set the mod's version to 1.2.0.
+3. Replace the description with nexus-description.txt and the summary with nexus-summary.txt.
+4. Add the changelog above under version 1.2.0.
+5. Nexus scans the upload. The 1.2.0 zip has the same kinds of files that passed the 1.1.0 scan (Python, Lua, JSON, text and the two plugins), with no .bat, PowerShell or program files.
+
+
+3. UPDATING FROM 1.1.0 (for players; also on the description page)
+------------------------------------------------------------------
+
+1. Close OpenMW and the Living Morrowind window.
+2. In MO2, install the new zip and choose Merge when asked, not Replace. NPC memories live inside the mod folder, and Merge keeps them. Your API key is remembered in the private .env file, so it survives the update too.
+3. Start "Start Living Morrowind.py" again, then launch the game. The first start after updating may take a little longer while it maps your load order.
+
+Existing saves carry on as before. NPCs you've already met keep their memories and personalities and start drawing on the lore library straight away.
+
+Optional, OpenRouter: put an OpenRouter key (starts with sk-or-) on the last line of "PASTE YOUR GEMINI API KEY HERE.txt" and start the launcher; it asks once for a model ID from openrouter.ai/models. OpenRouter is paid per reply.

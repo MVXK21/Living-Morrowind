@@ -20,3 +20,6 @@ Sentient_Morrowind_Landmass/
 
 # Private version archives
 Archive/
+
+# UESP research cache (lore-tools/fetch_uesp.py)
+lore-tools/cache/

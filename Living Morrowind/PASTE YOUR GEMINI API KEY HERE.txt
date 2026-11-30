@@ -1,0 +1,12 @@
+Living Morrowind: your Google Gemini API key
+
+1. Get a free key at https://aistudio.google.com/ and choose "Get API key".
+2. Replace the last line of this file with your key, and save.
+3. Double-click "Start Living Morrowind.py". It remembers your key, even when you
+   update the mod. The key stays on your PC.
+
+Want a paid model instead? An OpenRouter key (starts with sk-or-, from
+https://openrouter.ai/keys) also works here. The window then asks which
+OpenRouter model to use. See README.txt.
+
+PASTE_YOUR_KEY_ON_THIS_LINE

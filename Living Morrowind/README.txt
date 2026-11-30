@@ -87,6 +87,11 @@ CUSTOMIZING
     custom_mod_instructions.json        your own extra rules
     custom_lore.json                    world lore; "landmass_lore" sets what
                                         NPCs believe about each land
+  lore/                                 the lore library: short facts NPCs know,
+                                        each tagged with who would know it
+                                        (see lore/README.md); lore/expertise.json
+                                        sets what each class, faction and skill
+                                        level knows about
   landmass.py                           climate, wildlife, faiths and taboos per
                                         land; region -> land table
   .env                                  API key, optional model names, and
@@ -95,15 +100,66 @@ CUSTOMIZING
   addons/                               drop-in Python addons
 
 --------------------------------------------------------------------------------
+OPTIONAL: OTHER AI MODELS THROUGH OPENROUTER (PAID)
+--------------------------------------------------------------------------------
+  Living Morrowind uses free Google Gemini by default. If you want a different
+  or stronger model, you can use OpenRouter (https://openrouter.ai) instead.
+  OpenRouter is NOT free: you buy credits and pay for every reply, at the
+  price of the model you pick. Check its price before choosing.
+
+  1. Make an account at https://openrouter.ai, add credits, and create a key
+     at https://openrouter.ai/keys (it starts with sk-or-).
+  2. Pick a model at https://openrouter.ai/models and copy its ID
+     (it looks like provider/model-name).
+  3. Delete .env (if you have one) and run "Launch Living Morrowind.bat".
+     Paste the OpenRouter key when it asks for a key, then paste the model
+     ID. Or edit .env yourself as shown below.
+
+  Your .env then contains:
+      AI_PROVIDER=openrouter
+      OPENROUTER_API_KEY=sk-or-...
+      OPENROUTER_MODEL=provider/model-name
+      OPENROUTER_FALLBACK_MODEL=provider/other-model   (optional backup)
+      OPENROUTER_REASONING=none                        (optional, see below)
+  "Thinking" models normally reason silently before they answer, which is slow
+  and you pay for it. Living Morrowind turns that off (none). Set low, medium
+  or high to let the model think first; replies get slower and cost more.
+  To go back to free Gemini, change AI_PROVIDER=openrouter to AI_PROVIDER=gemini
+  (your Gemini key stays in .env if you had one). Watch your spending at
+  https://openrouter.ai/activity.
+
+--------------------------------------------------------------------------------
 TROUBLESHOOTING
 --------------------------------------------------------------------------------
   "Python 3.10 or newer was not found"
       Install Python from python.org with "Add python.exe to PATH" ticked.
   NPC replies time out after 25s
-      The daemon window must be open. Check it for errors (bad API key, quota).
+      The daemon window must be open. Check it for errors (bad API key, quota,
+      or, with OpenRouter, "out of credits").
       The full log is daemon_debug.log in this folder.
   Daemon says "No openmw.log found yet"
       Normal before the game's first launch; it attaches automatically.
+  NPCs never answer on a manual install (for example: game and mod on D:,
+  openmw.log on C:)
+      Living Morrowind talks to the game through OpenMW's log file,
+      openmw.log. It looks for it in Documents\My Games\OpenMW (and in MO2's
+      folders), on whatever drive that is. When it starts, its window shows
+      "Detected active OpenMW log: <path>". If it says no log was found even
+      after you've played, or shows a different openmw.log from the one the
+      game writes, tell it where the log is. No junction or copying is needed:
+        1. Find the openmw.log the game updates each time you play. On
+           Windows it is usually
+             C:\Users\<you>\Documents\My Games\OpenMW\openmw.log
+           and openmw.cfg is in the same folder.
+        2. Open .env in the Living Morrowind folder with Notepad (Launch Living Morrowind.bat
+           creates it the first time it runs) and add two lines, using your
+           own paths with forward slashes:
+             OPENMW_LOG=C:/Users/<you>/Documents/My Games/OpenMW/openmw.log
+             OPENMW_CFG=C:/Users/<you>/Documents/My Games/OpenMW/openmw.cfg
+        3. Save, close the Living Morrowind window, and run Launch Living Morrowind.bat again.
+           The window should now show that path.
+      Also make sure only one copy of Living Morrowind is in OpenMW's data
+      folders, and that it is the folder you run Launch Living Morrowind.bat from.
   Wrong landmass detected
       Delete landmass_map.json and restart the daemon to rebuild it. Regions the
       builder reports as "not in landmass.REGION_LANDMASS" can be added to
@@ -159,4 +215,7 @@ CREDITS
                  the original: https://www.nexusmods.com/morrowind/mods/60221
   MVXK21       - Living Morrowind changes: landmass awareness, MO2 packaging,
                  fixes.  https://github.com/MVXK21/Living-Morrowind
+  UESP         - The lore library (the lore folder) is adapted from the
+                 Unofficial Elder Scrolls Pages, https://en.uesp.net, in our own
+                 words, under CC BY-SA 2.5 (see lore/README.md).
 ================================================================================

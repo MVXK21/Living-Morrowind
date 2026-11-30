@@ -1,0 +1,375 @@
+{
+  "about": "Knowledge areas for the lore library. An NPC's level in an area (none, some, deep) comes from their skills (deep at 'deep' or more; 'some' or more counts as deep for a class major skill), their faction (in 'factions', any member counts and 'Name:5' makes rank 5 or higher deep; in 'senior_factions', only rank N or higher counts, as deep), class and race. Members of the faction or class get 'some'; both together get 'deep'. Entries with depth 'specialist' need 'some' in their area (or to belong to the place or faction they're about); 'scholar' entries need 'deep'. Areas with lacking_note tell NPCs without that knowledge to answer as common folk would. Skill ids are OpenMW's: block, armorer, mediumarmor, heavyarmor, bluntweapon, longblade, axe, spear, athletics, enchant, destruction, alteration, illusion, conjuration, mysticism, restoration, alchemy, unarmored, security, sneak, acrobatics, lightarmor, shortblade, marksman, mercantile, speechcraft, handtohand.",
+  "deep": 60,
+  "some": 35,
+  "areas": {
+    "magic": {
+      "label": "the schools of magic and how spells work",
+      "skills": [
+        "alteration",
+        "conjuration",
+        "destruction",
+        "illusion",
+        "mysticism",
+        "restoration"
+      ],
+      "factions": [
+        "Mages Guild:4",
+        "Great House Telvanni:3"
+      ],
+      "classes": [
+        "Mage",
+        "Sorcerer",
+        "Battlemage",
+        "Healer",
+        "Spellsword",
+        "Nightblade",
+        "Witchhunter",
+        "Enchanter",
+        "Warlock",
+        "Witch",
+        "Necromancer",
+        "Savant"
+      ],
+      "lacking_note": true
+    },
+    "enchanting": {
+      "label": "enchanting and soul gems",
+      "skills": [
+        "enchant"
+      ],
+      "factions": [],
+      "senior_factions": [
+        "Mages Guild:5",
+        "Great House Telvanni:5"
+      ],
+      "classes": [
+        "Enchanter"
+      ],
+      "lacking_note": true
+    },
+    "alchemy": {
+      "label": "alchemy, potions and ingredients",
+      "skills": [
+        "alchemy"
+      ],
+      "factions": [
+        "Mages Guild:5"
+      ],
+      "classes": [
+        "Alchemist",
+        "Apothecary",
+        "Healer",
+        "Wise Woman"
+      ],
+      "lacking_note": true
+    },
+    "religion": {
+      "label": "the Tribunal Temple, its saints and doctrine, and the Imperial Cult",
+      "skills": [
+        "mysticism",
+        "restoration"
+      ],
+      "factions": [
+        "Temple:3",
+        "Imperial Cult:3",
+        "Ordinators",
+        "Great House Indoril",
+        "Order of Itinerant Priests",
+        "Niben Hierophants",
+        "Great Faiths",
+        "Hands of Almalexia"
+      ],
+      "classes": [
+        "Priest",
+        "Monk",
+        "Healer",
+        "Ordinator",
+        "Pilgrim"
+      ],
+      "lacking_note": true
+    },
+    "daedra": {
+      "label": "the Daedra, their princes and their shrines",
+      "skills": [
+        "conjuration"
+      ],
+      "factions": [
+        "Ashlanders"
+      ],
+      "senior_factions": [
+        "Great House Telvanni:4"
+      ],
+      "classes": [
+        "Sorcerer",
+        "Witchhunter",
+        "Warlock",
+        "Witch",
+        "Necromancer",
+        "Wise Woman"
+      ],
+      "lacking_note": true
+    },
+    "dwemer": {
+      "label": "the Dwemer, their ruins and their machines",
+      "skills": [
+        "enchant"
+      ],
+      "factions": [
+        "Imperial Archaeological Society"
+      ],
+      "senior_factions": [
+        "Great House Telvanni:5",
+        "Mages Guild:5"
+      ],
+      "classes": [
+        "Savant",
+        "Enchanter",
+        "Sorcerer"
+      ],
+      "lacking_note": true
+    },
+    "history": {
+      "label": "the history of Morrowind, the Empire and Tamriel",
+      "skills": [],
+      "factions": [
+        "Mages Guild",
+        "Temple:4",
+        "Imperial Cult",
+        "Imperial Archaeological Society",
+        "Imperial Geographical Society",
+        "Imperial Astrological Society"
+      ],
+      "senior_factions": [
+        "Great House Hlaalu:6",
+        "Great House Redoran:6",
+        "Great House Telvanni:6",
+        "Imperial Legion:6",
+        "Great House Indoril:6",
+        "Great House Dres:6"
+      ],
+      "classes": [
+        "Savant",
+        "Bookseller",
+        "Priest",
+        "Monk",
+        "Noble",
+        "Bard",
+        "Journalist",
+        "Mage"
+      ],
+      "lacking_note": true
+    },
+    "ashlanders": {
+      "label": "the Ashlander tribes, their ways and their prophecies",
+      "skills": [],
+      "factions": [
+        "Ashlanders"
+      ],
+      "classes": [
+        "Wise Woman",
+        "Herder",
+        "Hunter",
+        "Champion",
+        "Mabrigash"
+      ],
+      "lacking_note": true
+    },
+    "nords": {
+      "label": "Skaal and Nordic ways, the All-Maker and the beasts of the north",
+      "skills": [],
+      "factions": [
+        "Skaal",
+        "Companions",
+        "Boar Snout Clan",
+        "Bear Clan",
+        "Cold-Crow Clan",
+        "Dragon-Heart Clan",
+        "Fire-Hand Clan",
+        "Iron-Bone Clan",
+        "Silver-Blood Clan"
+      ],
+      "classes": [
+        "Shaman"
+      ],
+      "races": [
+        "Nord"
+      ],
+      "lacking_note": false
+    },
+    "combat": {
+      "label": "fighting, weapons and armour",
+      "skills": [
+        "longblade",
+        "shortblade",
+        "bluntweapon",
+        "axe",
+        "spear",
+        "marksman",
+        "handtohand",
+        "block",
+        "heavyarmor",
+        "mediumarmor",
+        "lightarmor"
+      ],
+      "factions": [
+        "Fighters Guild",
+        "Imperial Legion",
+        "Great House Redoran",
+        "Morag Tong",
+        "Imperial Knights",
+        "Royal Guard",
+        "Companions",
+        "East Navy",
+        "West Navy",
+        "North Navy",
+        "Ordinators",
+        "Hands of Almalexia"
+      ],
+      "classes": [
+        "Guard",
+        "Knight",
+        "Warrior",
+        "Crusader",
+        "Barbarian",
+        "Archer",
+        "Scout",
+        "Champion",
+        "Drillmaster",
+        "Master-at-Arms",
+        "Ordinator",
+        "Sharpshooter",
+        "Enforcer",
+        "Assassin"
+      ]
+    },
+    "smithing": {
+      "label": "smithing, and making and repairing arms and armour",
+      "skills": [
+        "armorer"
+      ],
+      "classes": [
+        "Smith"
+      ],
+      "lacking_note": true
+    },
+    "trade": {
+      "label": "trade, prices, goods and haggling",
+      "skills": [
+        "mercantile"
+      ],
+      "factions": [
+        "Great House Hlaalu",
+        "East Empire Company",
+        "Abecean Trading Company",
+        "Ra-Habi Company",
+        "So-Mitana Company",
+        "Royal Haafingar Company",
+        "Great House Dres"
+      ],
+      "classes": [
+        "Trader",
+        "Merchant",
+        "Pawnbroker",
+        "Publican",
+        "Clothier",
+        "Caravaner",
+        "Shipmaster",
+        "Smuggler"
+      ]
+    },
+    "thieving": {
+      "label": "locks, smuggling, the underworld and thieving",
+      "skills": [
+        "security",
+        "sneak"
+      ],
+      "factions": [
+        "Thieves Guild",
+        "Camonna Tong"
+      ],
+      "classes": [
+        "Thief",
+        "Agent",
+        "Smuggler",
+        "Rogue",
+        "Acrobat"
+      ]
+    },
+    "politics": {
+      "label": "the politics of the Great Houses and the Empire, and the law",
+      "skills": [
+        "speechcraft"
+      ],
+      "factions": [
+        "Census and Excise",
+        "Blades",
+        "Imperial Curia",
+        "Barristers Guild",
+        "Kingdom of Anvil",
+        "Kingdom of Kvatch",
+        "Kingdom of Sutch",
+        "Kingdom of the Reach",
+        "Royal Guard"
+      ],
+      "senior_factions": [
+        "Great House Hlaalu:4",
+        "Great House Redoran:4",
+        "Great House Telvanni:4",
+        "Imperial Legion:5",
+        "Great House Indoril:4",
+        "Great House Dres:4"
+      ],
+      "classes": [
+        "Noble",
+        "Agent",
+        "King",
+        "Journalist"
+      ],
+      "lacking_note": true
+    },
+    "wilds": {
+      "label": "the wilds, its creatures and how to survive there",
+      "skills": [
+        "athletics",
+        "marksman"
+      ],
+      "factions": [
+        "Ashlanders",
+        "Skaal"
+      ],
+      "classes": [
+        "Hunter",
+        "Scout",
+        "Herder",
+        "Pilgrim",
+        "Caravaner",
+        "Barbarian",
+        "Shaman"
+      ]
+    },
+    "reach": {
+      "label": "the Reach, its clans, their old gods and their witchcraft",
+      "skills": [],
+      "factions": [
+        "Alovach",
+        "Bordraigh",
+        "Braign",
+        "Hunnath",
+        "Nourthu",
+        "Pachkan",
+        "Taliesinn",
+        "Kingdom of the Reach"
+      ],
+      "senior_factions": [],
+      "classes": [
+        "Witch",
+        "Shaman"
+      ],
+      "races": [
+        "Reachman"
+      ],
+      "lacking_note": false
+    }
+  }
+}

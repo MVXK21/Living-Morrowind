@@ -2,5 +2,11 @@ GEMINI_API_KEY=YOUR_GEMINI_API_KEY_HERE
 # Optional overrides (normally detected automatically from Mod Organizer 2):
 # PRIMARY_MODEL=gemini-3.5-flash-lite
 # FALLBACK_MODEL=gemini-3.1-flash-lite-preview
+# Optional: use a paid model through OpenRouter (https://openrouter.ai/models).
+# AI_PROVIDER=openrouter
+# OPENROUTER_API_KEY=sk-or-YOUR_OPENROUTER_KEY
+# OPENROUTER_MODEL=provider/model-name
+# OPENROUTER_FALLBACK_MODEL=provider/other-model-name
+# OPENROUTER_REASONING=none   (none = no hidden thinking: fastest and cheapest; low/medium/high let it think)
 # OPENMW_CFG=C:/path/to/openmw.cfg
 # OPENMW_LOG=C:/path/to/openmw.log

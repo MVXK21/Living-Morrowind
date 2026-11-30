@@ -566,8 +566,9 @@ _G.__smw_listen = function()
         local d = sentSer.serializeNPC(listeningNPCs[i])
         if d then
             table.insert(parts, string.format(
-                '{"id":"%s","name":"%s","type":"NPC","race":"%s","gender":"%s","class":"%s","level":%d}',
-                sentIPC.escapeJSON(d.id), sentIPC.escapeJSON(d.name), sentIPC.escapeJSON(d.race), d.gender, sentIPC.escapeJSON(d.class), d.level
+                '{"id":"%s","name":"%s","type":"NPC","race":"%s","gender":"%s","class":"%s","level":%d,"faction":"%s","factions":%s,"skills":%s,"major_skills":%s}',
+                sentIPC.escapeJSON(d.id), sentIPC.escapeJSON(d.name), sentIPC.escapeJSON(d.race), d.gender, sentIPC.escapeJSON(d.class), d.level,
+                sentIPC.escapeJSON(d.faction or "None"), sentIPC.toJSON(d.factions or {}), sentIPC.toJSON(d.skills or {}), sentIPC.toJSON(d.major_skills or {})
             ))
         end
     end
@@ -1798,7 +1799,9 @@ return {
                     sentIPC.escapeJSON(frozenSaveID), sentIPC.escapeJSON(prevSessionID), sentIPC.escapeJSON(newSessionID),
                     sentIPC.toJSON(pDataFull), sentIPC.toJSON(nearbyData)
                 )
-                print("[LIVINGMW_IPC_REQ] " .. savePayload)
+                -- Through emit, so this 20-30 KB payload is chunked: OpenMW splits very
+                -- long log lines and drops a character at each split (Nov 29, 2026).
+                sentIPC.emit(savePayload, "save_game_" .. tostring(os.time()))
             end)
             -- Remember the last exterior cell across save/load (landmass awareness)
             local lastExt = nil

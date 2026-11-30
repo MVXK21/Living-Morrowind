@@ -25,6 +25,18 @@ function serialize.getNPCName(actor)
     return name or "Unknown"
 end
 
+-- Race display name ("Reachman") for a race record id ("T_Sky_Reachman").
+-- Vanilla ids are already names; Tamriel Data's are not.
+function serialize.getRaceName(raceId)
+    if not raceId or raceId == "" then return "Unknown" end
+    local name = nil
+    pcall(function()
+        local rec = types.NPC.races.records[raceId]
+        if rec and rec.name and rec.name ~= "" then name = rec.name end
+    end)
+    return name or raceId
+end
+
 function serialize.getNPCDisposition(actor)
     if not actor then return nil end
     local ok, disp = pcall(function()
@@ -74,7 +86,7 @@ function serialize.getPlayerData()
     local className = serialize.getClassName(rawClass, "Adventurer")
     return {
         name   = (ok and rec and rec.name) or "Traveler",
-        race   = (ok and rec and rec.race) or "Unknown",
+        race   = serialize.getRaceName(ok and rec and rec.race),
         gender = (ok and rec and rec.isFemale and "female") or "male",
         class  = className,
         level  = (ok and rec and rec.level) or 1,
@@ -271,6 +283,96 @@ function serialize.getActorMagic(actor)
     return powers, passiveAbilities, spells
 end
 
+-- ─── Knowledge profile (lore library) ──────────────────────────────────────
+-- What the daemon needs to decide what an NPC would know: factions and
+-- ranks, skills, and the class's major and minor skills (docs/lore-plan.md).
+
+local SKILL_IDS = {
+    "block", "armorer", "mediumarmor", "heavyarmor", "bluntweapon", "longblade", "axe", "spear", "athletics",
+    "enchant", "destruction", "alteration", "illusion", "conjuration", "mysticism", "restoration", "alchemy", "unarmored",
+    "security", "sneak", "acrobatics", "lightarmor", "shortblade", "marksman", "mercantile", "speechcraft", "handtohand"
+}
+
+-- Factions with rank: { {id=, name=, rank=, rank_name=, expelled=}, ... }.
+-- NPCs report their one faction; the player reports all of theirs.
+function serialize.getFactionData(actor)
+    local out = {}
+    pcall(function()
+        for _, fid in pairs(types.NPC.getFactions(actor)) do
+            local entry = { id = tostring(fid), name = tostring(fid), rank = 0 }
+            pcall(function()
+                local rec = core.factions.records[fid]
+                if rec and rec.name and rec.name ~= "" then entry.name = rec.name end
+                local r = types.NPC.getFactionRank(actor, fid)
+                if r then
+                    entry.rank = r
+                    if rec and rec.ranks and r > 0 and rec.ranks[r] and rec.ranks[r].name then
+                        entry.rank_name = rec.ranks[r].name
+                    end
+                end
+            end)
+            pcall(function()
+                if types.NPC.isExpelled(actor, fid) then entry.expelled = true end
+            end)
+            table.insert(out, entry)
+        end
+    end)
+    return out
+end
+
+-- "Mages Guild (Apprentice)" style labels, for prompts that want plain text.
+function serialize.factionLabels(factions)
+    local labels = {}
+    for _, f in ipairs(factions or {}) do
+        local label = f.name or f.id or "?"
+        if f.rank_name and f.rank_name ~= "" then label = label .. " (" .. f.rank_name .. ")" end
+        if f.expelled then label = label .. " (expelled)" end
+        table.insert(labels, label)
+    end
+    return labels
+end
+
+function serialize.getActorSkills(actor)
+    local skills = {}
+    pcall(function()
+        local sk = types.NPC.stats.skills
+        for _, s in ipairs(SKILL_IDS) do
+            pcall(function()
+                local stat = sk[s](actor)
+                skills[s] = math.floor(stat.modified or stat.base or 0)
+            end)
+        end
+    end)
+    return skills
+end
+
+-- Major and minor skill ids of the NPC's class (lists may be empty).
+function serialize.getClassSkills(classId)
+    local majors, minors = {}, {}
+    pcall(function()
+        local rec = types.NPC.classes.record(classId)
+        if rec then
+            for _, s in ipairs(rec.majorSkills or {}) do table.insert(majors, tostring(s):lower()) end
+            for _, s in ipairs(rec.minorSkills or {}) do table.insert(minors, tostring(s):lower()) end
+        end
+    end)
+    return majors, minors
+end
+
+-- The player's journal: { quest_id = stage } for every started quest.
+function serialize.getQuestStages()
+    local stages = {}
+    pcall(function()
+        for id, quest in pairs(types.Player.quests(self)) do
+            local stage = quest.stage
+            if stage and stage > 0 then
+                stages[tostring(quest.id or id):lower()] = stage
+            end
+        end
+    end)
+    return stages
+end
+
 function serialize.serializeNPC(actor)
     if not actor then return nil end
     local ok, rec = pcall(function() return types.NPC.record(actor) end)
@@ -280,14 +382,22 @@ function serialize.serializeNPC(actor)
     local rawClass = rec.class or "Commoner"
     local className = serialize.getClassName(rawClass, "Commoner")
     local powers, passives = serialize.getActorMagic(actor)
+    local factions = serialize.getFactionData(actor)
+    local labels = serialize.factionLabels(factions)
+    local majors, minors = serialize.getClassSkills(rawClass)
     return {
         id                = actor.recordId or "unknown",
         name              = rec.name or "Unknown",
-        race              = rec.race or "Unknown",
+        race              = serialize.getRaceName(rec.race),
         gender            = rec.isFemale and "female" or "male",
         class             = className,
         level             = rec.level or 1,
         disposition       = disp,
+        faction           = #labels > 0 and table.concat(labels, ", ") or "None",
+        factions          = factions,
+        skills            = serialize.getActorSkills(actor),
+        major_skills      = majors,
+        minor_skills      = minors,
         powers            = #powers > 0 and powers or nil,
         passive_abilities = #passives > 0 and passives or nil,
         inventory         = inv,
@@ -615,6 +725,8 @@ function serialize.getPlayerDataFull()
         powers            = powers,
         passive_abilities = passives,
         known_spells      = spells,
+        factions          = serialize.getFactionData(self),
+        quests            = serialize.getQuestStages(),
         equipped_gear     = serialize.getPlayerEquipment(),
         inventory         = serialize.getPlayerInventory()
     }
@@ -706,7 +818,7 @@ function serialize.getNearbyEntities()
                     if r then
                         if r.name then recName = r.name end
                         if actorStats then
-                            actorStats.race   = r.race or "Unknown"
+                            actorStats.race   = serialize.getRaceName(r.race)
                             actorStats.gender = r.isFemale and "female" or "male"
                             actorStats.class  = r.class or "Commoner"
                             actorStats.level  = r.level or 1

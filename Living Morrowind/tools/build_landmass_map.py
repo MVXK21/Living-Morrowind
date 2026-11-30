@@ -54,6 +54,31 @@ def parse_cfg(path):
     return data_dirs, content
 
 
+def mo2_load_order(cfg):
+    """Plugin order from the MO2 profile next to openmw.cfg, for when the cfg's own
+    content= list is empty (OpenMW Player sometimes saves it without one).
+    plugins.txt marks enabled plugins with '*'; if it lists none, every plugin in
+    loadorder.txt is used."""
+    folder = os.path.dirname(os.path.abspath(cfg))
+    order_path = os.path.join(folder, "loadorder.txt")
+    if not os.path.isfile(order_path):
+        return []
+
+    def lines(path):
+        try:
+            with open(path, "r", encoding="utf-8-sig", errors="replace") as f:
+                return [l.strip() for l in f if l.strip() and not l.lstrip().startswith("#")]
+        except OSError:
+            return []
+
+    order = lines(order_path)
+    enabled = {l[1:].strip().lower() for l in lines(os.path.join(folder, "plugins.txt")) if l.startswith("*")}
+    if enabled:
+        order = [p for p in order if p.lower() in enabled]
+    # MO2 lists .omwscripts as "<name>.omwscripts.esp"; those carry no cells.
+    return [p for p in order if not p.lower().endswith(".omwscripts.esp")]
+
+
 def index_data_dirs(data_dirs):
     """lower-case filename -> path; later data dirs win, like OpenMW."""
     idx = {}
@@ -158,7 +183,9 @@ def cfg_signature(cfg):
     return {"source_cfg": os.path.abspath(cfg), "source_cfg_mtime": st.st_mtime, "source_cfg_size": st.st_size}
 
 
-def build(cfg, out_path, list_unmapped=False, log=print):
+def build(cfg, out_path, list_unmapped=False, log=print, content=None, content_source="openmw.cfg"):
+    """Build the map. `content`: the plugin order to use instead of the cfg's
+    content= lines (data folders still come from the cfg)."""
     class _A:
         pass
     args = _A()
@@ -166,7 +193,11 @@ def build(cfg, out_path, list_unmapped=False, log=print):
     args.list_unmapped = list_unmapped
     print = log  # noqa: A001  (route output to caller's logger)
     print(f"Reading load order from {cfg}")
-    data_dirs, content = parse_cfg(cfg)
+    data_dirs, cfg_content = parse_cfg(cfg)
+    if content is None:
+        content = cfg_content
+    else:
+        print(f"Using plugin order from {content_source} ({len(content)} plugins)")
     idx = index_data_dirs(data_dirs)
 
     region_names = {}
@@ -321,6 +352,7 @@ def build(cfg, out_path, list_unmapped=False, log=print):
         "version": 1,
         **cfg_signature(cfg),
         "plugins_parsed": parsed,
+        "load_order_source": content_source,
         "regions": region_names,
         "region_landmass": region_lm,
         "grid": {f"{g[0]},{g[1]}": [lm, exteriors[g]["region"], exteriors[g]["name"]] for g, lm in sorted(grid_lm.items())},

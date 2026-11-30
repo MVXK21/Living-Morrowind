@@ -43,10 +43,61 @@ def needs_build(cfg):
         return False
     st = os.stat(cfg)
     want = (os.path.abspath(cfg), st.st_mtime, st.st_size)
-    return _current_signature() != want
+    # A map that knows no plugins (built from an empty cfg) is never good enough.
+    return _current_signature() != want or _map_plugin_count() == 0
 
 
-def build_now(cfg):
+def _map_plugin_count():
+    try:
+        with open(MAP_PATH, "r", encoding="utf-8") as f:
+            return int(json.load(f).get("plugins_parsed") or 0)
+    except Exception:
+        return 0
+
+
+_kept_for = None   # cfg signature we already decided to leave alone
+
+
+def sync(cfg):
+    """Build or rebuild the map for this cfg if needed. Returns what it did:
+    'built', 'built-mo2', 'kept', 'waiting' or 'current'.
+
+    OpenMW Player rewrites the profile's openmw.cfg whenever MO2 refreshes, and it
+    sometimes saves it with an empty content= list (Nov 29, 2026: Morrowind
+    Modernized). A map built from that would know no plugins at all, so:
+    - an empty cfg never replaces a map that has plugins;
+    - with no good map yet, the MO2 profile's own loadorder.txt is used;
+    - when the cfg gets its real list again, the map is rebuilt from it."""
+    global _kept_for
+    if not needs_build(cfg):
+        return "current"
+    builder = _load_builder()
+    _, content = builder.parse_cfg(cfg)
+    if content:
+        print(f"[LANDMASS] Building landmass map from load order: {cfg}")
+        build_now(cfg)
+        _kept_for = None
+        return "built"
+    signature = (os.path.abspath(cfg), os.stat(cfg).st_mtime, os.stat(cfg).st_size)
+    if _map_plugin_count() > 0:
+        if _kept_for != signature:
+            print("[LANDMASS] openmw.cfg has no plugin list right now (MO2 / OpenMW Player rewrites it); "
+                  "keeping the existing landmass map.")
+            _kept_for = signature
+        return "kept"
+    order = builder.mo2_load_order(cfg)
+    if order:
+        print(f"[LANDMASS] openmw.cfg has no plugin list; building the landmass map from MO2's loadorder.txt instead.")
+        build_now(cfg, content=order, content_source="MO2 loadorder.txt")
+        _kept_for = None
+        return "built-mo2"
+    if _kept_for != signature:
+        print("[LANDMASS] openmw.cfg has no plugin list yet; using built-in landmass tables until it does.")
+        _kept_for = signature
+    return "waiting"
+
+
+def build_now(cfg, content=None, content_source="openmw.cfg"):
     builder = _load_builder()
     skipped = []
 
@@ -57,7 +108,7 @@ def build_now(cfg):
         print(f"[LANDMASS] {msg}")
 
     t0 = time.time()
-    builder.build(cfg, MAP_PATH, log=log)
+    builder.build(cfg, MAP_PATH, log=log, content=content, content_source=content_source)
     if skipped:
         print(f"[LANDMASS] {len(skipped)} plugins in the load order were not found on disk and were skipped.")
     print(f"[LANDMASS] Landmass map ready ({time.time() - t0:.1f}s).")
@@ -73,9 +124,8 @@ def _worker():
                     print("[LANDMASS] No openmw.cfg found yet; using built-in landmass tables. "
                           "Set OPENMW_CFG in .env if your setup is unusual.")
                     announced_missing = True
-            elif needs_build(cfg):
-                print(f"[LANDMASS] Building landmass map from load order: {cfg}")
-                build_now(cfg)
+            else:
+                sync(cfg)
         except Exception as e:
             print(f"[LANDMASS] Map build failed: {e}")
         time.sleep(CHECK_INTERVAL)

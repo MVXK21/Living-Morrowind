@@ -36,34 +36,8 @@ SECRET_AGENDAS = [
     "Believes they are chosen by the ancestors for a great (but unspecified) destiny."
 ]
 
-# --- LOCALIZED RUMORS ---
-CELL_RUMORS = {
-    "seyda neen": [
-        "Fargoth is looking for his missing ring. Some say the Seyda Neen guards took it, or he hid it near the lighthouse.",
-        "Processus Vitellius, the Census and Excise tax collector, went missing recently. The locals are whispering about murder.",
-        "Hrisskar Flat-Foot at the Arrille's Tradehouse is looking for someone to help him retrieve some hidden drakes."
-    ],
-    "balmora": [
-        "Caius Cosades lives in a small house near the eastern wall, but some say he's just an old sugar-tooth addict.",
-        "The South Wall Cornerclub is the local hub for the Thieves Guild, and the Camonna Tong at the Council Club are looking for a fight.",
-        "Larrius Varro at Fort Moonmoth is looking for a brave outlander to clean up some bad people in Balmora."
-    ],
-    "vivec": [
-        "The Ministry of Truth floats silently over the Temple Canton. The Ordinators watch everyone from beneath their golden masks.",
-        "They say there are monsters or smugglers hiding in the canals under the Foreign Quarter and Arena cantons.",
-        "Lord Vivec himself resides in his palace at the southern end of the city, but only the worthy may speak with him."
-    ],
-    "sadrith mora": [
-        "The Gateway Inn has been haunted by some strange conjured spirit, and the innkeeper is desperate for a spellwright to clean it up.",
-        "Wolverine Hall is the Imperial stronghold here, but the Telvanni wizards look down on the Legion garrison.",
-        "Master Neloth lives in the tower of Tel Naga, and his temper is as short as his spells are long."
-    ],
-    "ald'ruhn": [
-        "The Great House Redoran Council meets inside Under-Skar, a hollowed-out shell of a giant ancient Emperor Crab.",
-        "The ashstorms blow hard against the city walls here, and the local temple is worried about Blight creatures attacking travelers.",
-        "The Morag Tong guildhall is hidden somewhere in the underbelly of Ald'ruhn, executing legal honorable executions."
-    ]
-}
+# Local rumours moved to the lore library (lore/vvardenfell_starter.json), where
+# they are scoped to the town's locals and expire with the matching quest.
 
 def get_npc_traits(npc_id):
     hash_obj = hashlib.md5(npc_id.encode('utf-8'))
@@ -122,19 +96,6 @@ def inject_morrowind_immersion_directives(world_id, npc_id, npc_name, prompt, sy
     # 4. Individuality Profile is handled by the core persistent personality system
     pass
     
-    # 5. Local Cell Rumors
-    found_rumors = []
-    cell_lower = cell_name.lower()
-    town = cell_lower.split(",")[0].strip()
-    on_vvardenfell = (location is None) or location["landmass"] == "vvardenfell"
-    for key, rumors in CELL_RUMORS.items():
-        if on_vvardenfell and (town == key or town.startswith(key + " ")):
-            found_rumors.extend(rumors)
-    if found_rumors:
-        sys_prompt_lines.append("### Local Cell Gossip")
-        for rumor in found_rumors:
-            sys_prompt_lines.append(f"- {rumor}")
-            
     # 6. Physical Equipment & Crime Reactions
     if player_bounty > 0:
         sys_prompt_lines.append(f"### Crime Alert: Player has a bounty of {player_bounty} septims! Speak with suspicion or refuse service if law-abiding.")

@@ -1,0 +1,15 @@
+{
+  "about": "Empire-wide basics for lands outside Morrowind (Solstheim, Skyrim, Cyrodiil), where the Morrowind versions of these facts don't apply.",
+  "credit": "Adapted from the Unofficial Elder Scrolls Pages (UESP, https://en.uesp.net), CC BY-SA 2.5, written in our own words.",
+  "sources": ["Lore:Uriel Septim VII", "Lore:Census and Excise", "Lore:Colovia"],
+  "entries": [
+    {"id": "emp-guilds", "text": "The Mages Guild and the Fighters Guild have halls in towns all over the Empire: the one teaches and sells magic, the other hires out swords for honest work.", "keywords": ["mages guild", "fighters guild", "guild", "guilds", "magic", "spells", "work", "job", "contract"], "known_by": ["land:skyrim", "land:cyrodiil", "land:solstheim"], "depth": "common"},
+    {"id": "emp-thieves-guild", "text": "Everyone knows there is a Thieves Guild, and nobody admits to knowing where it meets.", "keywords": ["thieves guild", "thieves", "thief", "steal", "guild"], "known_by": ["land:skyrim", "land:cyrodiil", "land:solstheim"], "depth": "common"},
+    {"id": "emp-legion", "text": "The Imperial Legion keeps the Emperor's peace in every province, guarding roads, forts and towns.", "keywords": ["legion", "imperial legion", "soldier", "soldiers", "fort", "forts", "army"], "known_by": ["land:skyrim", "land:cyrodiil", "land:solstheim"], "depth": "common"},
+    {"id": "emp-law-and-guards", "text": "Town guards keep the law here; a bounty must be paid off or fought off, and thieves and killers go to jail.", "keywords": ["guard", "guards", "law", "bounty", "crime", "arrest", "jail", "fine", "wanted"], "known_by": ["land:skyrim", "land:cyrodiil", "land:solstheim"], "depth": "common"},
+    {"id": "emp-healing", "text": "For healing and blessings, folk go to the chapels and shrines of the Nine Divines, whose priests cure disease for a donation.", "keywords": ["heal", "healing", "healer", "cure", "disease", "sick", "chapel", "shrine", "priest", "blessing"], "known_by": ["land:skyrim", "land:cyrodiil", "land:solstheim"], "depth": "common"},
+    {"id": "emp-census", "text": "The Census and Excise Office counts the Emperor's subjects and collects his taxes and duties at the ports.", "keywords": ["census", "excise", "tax", "taxes", "duty", "duties", "port", "taxman"], "known_by": ["land:skyrim", "land:cyrodiil", "land:solstheim"], "depth": "common"},
+    {"id": "emp-drink", "text": "Mead and ale are the common drinks in the north; in Cyrodiil it is wine and Cyrodiilic brandy.", "keywords": ["drink", "drinks", "drinking", "mead", "ale", "wine", "brandy", "beer"], "known_by": ["land:skyrim", "land:cyrodiil", "land:solstheim"], "depth": "common"},
+    {"id": "emp-morrowind-far", "text": "Morrowind is the Dark Elves' province in the east, a land of ash, giant insects, slavery, proud Great Houses and living gods. Few here have been there.", "keywords": ["morrowind", "vvardenfell", "dunmer", "dark elf", "dark elves", "east", "tribunal"], "known_by": ["land:skyrim", "land:cyrodiil", "land:solstheim"], "depth": "common"}
+  ]
+}

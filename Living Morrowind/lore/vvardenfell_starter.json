@@ -1,0 +1,181 @@
+{
+  "about": "Starter entries carried over from Sentient Morrowind's faction notes, town notes and local rumours (by BooskTheBold, open permissions), reworded and tagged for the lore library. Quest rumours stop applying once the player's journal shows the quest is resolved ('until'). Journal ids checked against Morrowind.esm, Nov 29, 2026.",
+  "credit": "Based on Sentient Morrowind by BooskTheBold (https://www.nexusmods.com/morrowind/mods/60221), open permissions.",
+  "entries": [
+    {
+      "id": "seyda-neen-overview",
+      "text": "Seyda Neen is a swampy Imperial port and tax post on Vvardenfell's south-west coast, where most outlanders first step ashore and are processed by the Census and Excise Office.",
+      "keywords": ["seyda neen", "census", "excise", "port", "arrive", "arrived", "outlander", "outlanders"],
+      "known_by": "land:vvardenfell",
+      "depth": "common"
+    },
+    {
+      "id": "balmora-overview",
+      "text": "Balmora, on the Odai River, is House Hlaalu's busy trading town and the largest settlement in the West Gash, with a Mages Guild, a Fighters Guild, a Temple and the Legion's Fort Moonmoth nearby.",
+      "keywords": ["balmora", "odai", "hlaalu", "moonmoth", "west gash"],
+      "known_by": "land:vvardenfell",
+      "depth": "common"
+    },
+    {
+      "id": "vivec-overview",
+      "text": "Vivec City is the great temple city of the god Vivec, built as huge cantons standing in the sea off the south coast and joined by bridges, with the Temple's High Fane at its heart.",
+      "keywords": ["vivec", "canton", "cantons", "city", "high fane"],
+      "known_by": "land:vvardenfell",
+      "depth": "common"
+    },
+    {
+      "id": "aldruhn-overview",
+      "text": "Ald'ruhn is House Redoran's seat in the Ashlands, a dusty town often battered by ash storms, where the Redoran Council meets inside the shell of an ancient giant crab called Skar.",
+      "keywords": ["ald'ruhn", "aldruhn", "redoran", "skar", "ashlands"],
+      "known_by": "land:vvardenfell",
+      "depth": "common"
+    },
+    {
+      "id": "sadrith-mora-overview",
+      "text": "Sadrith Mora, on an island off Vvardenfell's east coast, is House Telvanni's council town, its buildings grown from giant mushrooms; the Imperials keep to their fortress of Wolverine Hall.",
+      "keywords": ["sadrith mora", "telvanni", "wolverine hall", "mushroom", "mushrooms"],
+      "known_by": "land:vvardenfell",
+      "depth": "common"
+    },
+    {
+      "id": "vivec-ministry-of-truth",
+      "text": "The Ministry of Truth, a great moon of rock, hangs in the sky over Vivec City, held there by Lord Vivec's power. Its inside is the Temple's prison.",
+      "keywords": ["ministry of truth", "ministry", "moon", "rock", "vivec", "prison", "baar dau"],
+      "known_by": "land:vvardenfell",
+      "depth": "common"
+    },
+    {
+      "id": "vivec-palace",
+      "text": "Lord Vivec lives in his palace in Vivec City, guarded by Ordinators. Ordinary folk never see him; only the worthy are granted an audience.",
+      "keywords": ["vivec", "palace", "audience", "god", "lord vivec", "ordinator", "ordinators"],
+      "known_by": "land:vvardenfell",
+      "depth": "common"
+    },
+    {
+      "id": "vivec-canals",
+      "text": "The waterways and underworks beneath Vivec's cantons are dark and dangerous, and folk say smugglers, thieves and worse hide down there.",
+      "keywords": ["canal", "canals", "sewer", "sewers", "underworks", "smuggler", "smugglers", "foreign quarter"],
+      "known_by": "locals:Vivec",
+      "depth": "common"
+    },
+    {
+      "id": "morag-tong-public",
+      "text": "The Morag Tong is a lawful guild of assassins. It carries out writs of honourable execution sanctioned by the law, and keeps guildhalls in the larger towns.",
+      "keywords": ["morag tong", "assassin", "assassins", "writ", "writs", "execution"],
+      "known_by": "everyone",
+      "depth": "common"
+    },
+    {
+      "id": "morag-tong-aldruhn",
+      "text": "Ald'ruhn has a Morag Tong guildhall, where those with business for the Tong can find its agents.",
+      "keywords": ["morag tong", "guildhall", "assassin", "assassins", "writ"],
+      "known_by": "locals:Ald'ruhn",
+      "depth": "common"
+    },
+    {
+      "id": "camonna-tong-public",
+      "text": "The Camonna Tong is a Dunmer criminal syndicate on Vvardenfell. It hates outlanders and wants the Thieves Guild, which came over with the Empire, driven out.",
+      "keywords": ["camonna tong", "camonna", "syndicate", "criminal", "crime", "thieves guild", "smuggling"],
+      "known_by": "land:vvardenfell",
+      "depth": "common"
+    },
+    {
+      "id": "mages-guild-telvanni-rivalry",
+      "text": "The Imperial Mages Guild and the wizards of House Telvanni have no love for each other: the Telvanni think the Guild's rules and lectures are an insult to true wizards.",
+      "keywords": ["mages guild", "telvanni", "wizard", "wizards", "mage", "mages"],
+      "known_by": "land:vvardenfell",
+      "depth": "common"
+    },
+    {
+      "id": "temple-members-character",
+      "text": "As one of the Temple, you honour the living gods Almalexia, Sotha Sil and Vivec, give to the poor, and distrust the foreign gods of the Imperial Cult.",
+      "keywords": [],
+      "known_by": "faction:Temple",
+      "depth": "common",
+      "always": true
+    },
+    {
+      "id": "legion-members-character",
+      "text": "As a soldier of the Imperial Legion on Vvardenfell, you keep the Emperor's law with formal discipline, and you have learned to put up with the heat, the ash and the locals' suspicion.",
+      "keywords": [],
+      "known_by": "faction:Imperial Legion",
+      "depth": "common",
+      "always": true
+    },
+    {
+      "id": "rumour-fargoth-ring",
+      "text": "Fargoth, a Bosmer of Seyda Neen, keeps complaining that his ring has gone missing and blames the Imperials.",
+      "keywords": ["fargoth", "ring", "bosmer", "missing", "stolen", "rumour", "rumours", "rumor", "rumors", "news", "gossip"],
+      "known_by": "locals:Seyda Neen",
+      "depth": "common",
+      "until": "MS_FargothRing:100"
+    },
+    {
+      "id": "rumour-processus-missing",
+      "text": "Processus Vitellius, Seyda Neen's tax collector, hasn't been seen for days. He wasn't well liked, and people whisper that someone did away with him.",
+      "keywords": ["processus", "vitellius", "tax", "taxes", "collector", "missing", "murder", "rumour", "rumours", "rumor", "rumors", "news", "gossip"],
+      "known_by": "locals:Seyda Neen",
+      "depth": "common",
+      "until": "MV_DeadTaxman:70"
+    },
+    {
+      "id": "rumour-hrisskar-fargoth-money",
+      "text": "Hrisskar Flat-Foot, a Nord who drinks at Arrille's Tradehouse, grumbles that Fargoth has money hidden away somewhere in town.",
+      "keywords": ["hrisskar", "arrille", "arrille's", "tradehouse", "fargoth", "money", "hidden", "rumour", "rumours", "rumor", "rumors", "gossip"],
+      "known_by": "locals:Seyda Neen",
+      "depth": "common",
+      "until": "MS_Lookout:100"
+    },
+    {
+      "id": "rumour-caius-cosades",
+      "text": "An old Imperial called Caius Cosades lives in a small house in Balmora. Gossip says he's a moon-sugar addict who hardly leaves his bed.",
+      "keywords": ["caius", "cosades", "moon sugar", "skooma", "sugar", "rumour", "rumours", "rumor", "rumors", "gossip"],
+      "known_by": "locals:Balmora",
+      "depth": "common"
+    },
+    {
+      "id": "balmora-cornerclubs",
+      "text": "In Balmora, the South Wall Cornerclub is where the Thieves Guild drinks, and the Council Club is the Camonna Tong's den; outlanders are wise to stay out of the Council Club.",
+      "keywords": ["south wall", "cornerclub", "council club", "thieves guild", "camonna tong", "camonna", "tavern", "drink"],
+      "known_by": "locals:Balmora",
+      "depth": "common"
+    },
+    {
+      "id": "rumour-larrius-varro",
+      "text": "Larrius Varro, the Legion champion at Fort Moonmoth, is said to want someone to make certain 'bad people' in Balmora go away.",
+      "keywords": ["larrius", "varro", "moonmoth", "fort moonmoth", "legion", "bad people", "rumour", "rumours", "rumor", "rumors", "work", "job"],
+      "known_by": "locals:Balmora",
+      "depth": "common",
+      "until": "town_balmora:30"
+    },
+    {
+      "id": "rumour-gateway-ghost",
+      "text": "A ghost keeps reappearing in the south turret bed chamber of the Gateway Inn in Sadrith Mora, and the innkeeper wants someone to put a stop to it.",
+      "keywords": ["gateway", "gateway inn", "ghost", "haunting", "haunted", "turret", "rumour", "rumours", "rumor", "rumors", "news", "gossip"],
+      "known_by": "locals:Sadrith Mora",
+      "depth": "common",
+      "until": "town_Sadrith:50"
+    },
+    {
+      "id": "sadrith-wolverine-hall",
+      "text": "Wolverine Hall is the Imperial fortress at Sadrith Mora, housing the Legion, the Mages Guild, the Fighters Guild and an Imperial Cult shrine. The Telvanni look down on it.",
+      "keywords": ["wolverine hall", "legion", "imperial", "fort", "fortress", "mages guild", "fighters guild"],
+      "known_by": "locals:Sadrith Mora",
+      "depth": "common"
+    },
+    {
+      "id": "sadrith-neloth",
+      "text": "Master Neloth, a Telvanni councillor, lives in Tel Naga, the great mushroom tower in Sadrith Mora. His temper is famous.",
+      "keywords": ["neloth", "tel naga", "telvanni", "councillor", "tower", "master"],
+      "known_by": "locals:Sadrith Mora",
+      "depth": "common"
+    },
+    {
+      "id": "aldruhn-ash-and-blight",
+      "text": "The ash storms blow hard against Ald'ruhn, and travellers on the roads have been attacked by Blighted beasts coming out of the Ashlands.",
+      "keywords": ["ash", "ashstorm", "ash storm", "storm", "blight", "blighted", "creatures", "beasts", "road", "roads", "danger"],
+      "known_by": "locals:Ald'ruhn",
+      "depth": "common"
+    }
+  ]
+}

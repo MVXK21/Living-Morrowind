@@ -9,6 +9,7 @@ import paths
 import chat_layout
 import prompt_generator
 import landmass
+import lore
 import addon_manager
 import socket
 import re
@@ -64,6 +65,23 @@ should_shutdown = False
 memory_write_lock = threading.Lock()
 server_socket = None
 
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+KEY_PLACEHOLDERS = ("", "YOUR_API_KEY_HERE", "YOUR_GEMINI_API_KEY_HERE", "YOUR_OPENROUTER_API_KEY_HERE")
+
+# Which AI service every call goes to. parse_env() fills this in from .env.
+AI_SETTINGS = {"provider": "gemini", "openrouter_fallback": "", "openrouter_reasoning": "none"}
+# OPENROUTER_REASONING: "none" turns a model's hidden thinking off (fast, cheap replies);
+# an effort level lets it think; "default" sends nothing and leaves it to the model.
+OPENROUTER_REASONING_VALUES = ("none", "minimal", "low", "medium", "high", "xhigh", "max", "default")
+# Extra tokens allowed when a model thinks, because thinking counts against max_tokens.
+OPENROUTER_THINKING_ROOM = 1500
+
+def key_help():
+    """Where this edition asks players to put their API key."""
+    if os.path.exists("Start Living Morrowind.py"):
+        return "Paste your key into 'PASTE YOUR GEMINI API KEY HERE.txt' (a Gemini key or an OpenRouter key), then double-click 'Start Living Morrowind.py'."
+    return "Run 'Launch Living Morrowind.bat' to enter your API key, or copy 'env_template.txt' to '.env' and paste your key into it."
+
 def parse_env():
     env_file = None
     for candidate in [ENV_PATH, ".env.txt"]:
@@ -73,37 +91,78 @@ def parse_env():
 
     if not env_file:
         print(f"[AI CORE ERROR] .env file not found in: {os.path.abspath('.')}")
-        print("[AI CORE ERROR] Run 'Launch Living Morrowind.bat' to enter your API key, or copy 'env_template.txt' to '.env' and paste your GEMINI_API_KEY into it.")
+        print(f"[AI CORE ERROR] {key_help()}")
         return None, None, None, None
-        
+
     api_key = ""
     model_name = "gemini-3.5-flash-lite"
     fallback_model = "gemini-3.1-flash-lite-preview"
     lightweight_model = "models/gemma-4-26b-a4b-it"
-    
+    provider = "gemini"
+    openrouter_key = ""
+    openrouter_model = ""
+    openrouter_reasoning = "none"
+    openrouter_fallback = ""
+
     try:
-        with open(env_file, 'r', encoding='utf-8') as f:
+        with open(env_file, 'r', encoding='utf-8-sig') as f:
             for line in f:
                 line = line.strip()
-                if line.startswith("GEMINI_API_KEY="):
-                    api_key = line.split("GEMINI_API_KEY=", 1)[1].strip()
-                elif line.startswith("PRIMARY_MODEL="):
-                    model_name = line.split("PRIMARY_MODEL=", 1)[1].strip()
-                elif line.startswith("MODEL_NAME="):
-                    model_name = line.split("MODEL_NAME=", 1)[1].strip()
-                elif line.startswith("FALLBACK_MODEL="):
-                    fallback_model = line.split("FALLBACK_MODEL=", 1)[1].strip()
-                elif line.startswith("LIGHTWEIGHT_MODEL="):
-                    lightweight_model = line.split("LIGHTWEIGHT_MODEL=", 1)[1].strip()
+                if line.startswith("#") or "=" not in line:
+                    continue
+                name, value = line.split("=", 1)
+                name = name.strip()
+                value = value.strip().strip('"')
+                if name == "GEMINI_API_KEY":
+                    api_key = value
+                elif name == "PRIMARY_MODEL" or name == "MODEL_NAME":
+                    model_name = value
+                elif name == "FALLBACK_MODEL":
+                    fallback_model = value
+                elif name == "LIGHTWEIGHT_MODEL":
+                    lightweight_model = value
+                elif name == "AI_PROVIDER":
+                    provider = value.lower()
+                elif name == "OPENROUTER_API_KEY":
+                    openrouter_key = value
+                elif name == "OPENROUTER_MODEL":
+                    openrouter_model = value
+                elif name == "OPENROUTER_FALLBACK_MODEL":
+                    openrouter_fallback = value
+                elif name == "OPENROUTER_REASONING":
+                    openrouter_reasoning = value.lower()
     except Exception as e:
         print(f"[AI CORE ERROR] Error reading {env_file}: {e}")
         return None, None, None, None
-        
-    if not api_key or api_key in ("YOUR_API_KEY_HERE", "YOUR_GEMINI_API_KEY_HERE"):
+
+    if provider not in ("gemini", "openrouter"):
+        print(f"[AI CORE ERROR] AI_PROVIDER in your {env_file} file must be 'gemini' or 'openrouter', not '{provider}'.")
+        return None, None, None, None
+
+    if provider == "openrouter":
+        if openrouter_key in KEY_PLACEHOLDERS:
+            print(f"[AI CORE ERROR] AI_PROVIDER=openrouter, but OPENROUTER_API_KEY in your {env_file} file is empty.")
+            print("[AI CORE ERROR] Create a key at https://openrouter.ai/keys and add it to .env, or set AI_PROVIDER=gemini.")
+            return None, None, None, None
+        if not openrouter_model:
+            print(f"[AI CORE ERROR] AI_PROVIDER=openrouter, but OPENROUTER_MODEL in your {env_file} file is empty.")
+            print("[AI CORE ERROR] Pick a model at https://openrouter.ai/models and copy its ID, for example OPENROUTER_MODEL=provider/model-name")
+            return None, None, None, None
+        if openrouter_reasoning not in OPENROUTER_REASONING_VALUES:
+            print(f"[AI CORE WARNING] OPENROUTER_REASONING={openrouter_reasoning} is not one of {', '.join(OPENROUTER_REASONING_VALUES)}. Using 'none'.")
+            openrouter_reasoning = "none"
+        AI_SETTINGS["provider"] = "openrouter"
+        AI_SETTINGS["openrouter_fallback"] = openrouter_fallback
+        AI_SETTINGS["openrouter_reasoning"] = openrouter_reasoning
+        return openrouter_key, openrouter_model, openrouter_fallback or None, None
+
+    AI_SETTINGS["provider"] = "gemini"
+    AI_SETTINGS["openrouter_fallback"] = ""
+    if api_key in KEY_PLACEHOLDERS:
         print(f"[AI CORE ERROR] GEMINI_API_KEY in your {env_file} file is empty or set to the default placeholder!")
         print(f"[AI CORE ERROR] Please update {env_file} with your actual Gemini API key from https://aistudio.google.com/")
         return None, None, None, None
-        
+
     return api_key, model_name, fallback_model, lightweight_model
 
 def get_primary_config_dir():
@@ -256,62 +315,6 @@ def check_and_import_game_database(world_id):
     except Exception as e:
         db.execute("ROLLBACK;")
         print(f"[AI CORE ERROR] Failed to import game database: {e}")
-    finally:
-        db.close()
-
-def check_and_import_custom_lore(world_id):
-    default_path = os.path.join(get_primary_config_dir(), "custom_lore.json")
-    world_dir = get_world_dir(world_id)
-    db_json_path = os.path.join(world_dir, "custom_lore.json")
-    
-    if not os.path.exists(db_json_path) and os.path.exists(default_path):
-        os.makedirs(world_dir, exist_ok=True)
-        import shutil
-        shutil.copyfile(default_path, db_json_path)
-        print(f"[AI CORE HUB] Copied custom_lore.json from config to world folder: {world_id}")
-            
-    if not os.path.exists(db_json_path):
-        return
-        
-    mtime = str(os.path.getmtime(db_json_path))
-    db = open_db(world_id)
-    if not db:
-        return
-        
-    cursor = db.cursor()
-    cursor.execute("SELECT val FROM metadata WHERE key = 'last_custom_lore_import_mtime'")
-    row = cursor.fetchone()
-    last_import_mtime = row[0] if row else ""
-    
-    if last_import_mtime == mtime:
-        db.close()
-        return
-        
-    print("[AI CORE HUB] Importing custom_lore.json records into SQLite...")
-    try:
-        db.execute("BEGIN TRANSACTION;")
-        with open(db_json_path, 'r', encoding='utf-8', errors='ignore') as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith('[') or line.endswith(']'):
-                    continue
-                if line.endswith(','):
-                    line = line[:-1].strip()
-                try:
-                    obj = json.loads(line)
-                    entity_id = obj.get("id")
-                    name = obj.get("name")
-                    lore = obj.get("lore")
-                    if entity_id and name:
-                        cursor.execute("INSERT OR REPLACE INTO custom_lore (id, name, lore) VALUES (?, ?, ?)", (entity_id, name, lore))
-                except json.JSONDecodeError:
-                    continue
-        cursor.execute("INSERT OR REPLACE INTO metadata (key, val) VALUES ('last_custom_lore_import_mtime', ?)", (mtime,))
-        db.execute("COMMIT;")
-        print("[AI CORE HUB] Custom lore import finished successfully.")
-    except Exception as e:
-        db.execute("ROLLBACK;")
-        print(f"[AI CORE ERROR] Failed to import custom lore: {e}")
     finally:
         db.close()
 
@@ -532,7 +535,12 @@ def load_memory(world_id, entity_id):
                     save_memory(world_id, entity_id, mem)
                 except Exception as e:
                     print(f"[AI CORE ERROR] Error reading legacy memory file: {e}")
-                    
+
+    # Lines recorded before the placeholder fix may still hold %PCRace and the like.
+    for m in mem.get("short_term", []):
+        if isinstance(m, dict) and "%" in (m.get("text") or ""):
+            m["text"] = fill_dialogue_placeholders(m["text"], world_id)
+
     return mem
 
 def save_action_log(world_id, act):
@@ -806,8 +814,7 @@ def load_player_status_from_env_json(world_id):
             race = player.get("race", "Dunmer")
             gender = player.get("gender", "Male")
             class_name = player.get("class", "Spellsword")
-            factions = player.get("factions", [])
-            faction_str = ", ".join(factions) if factions else "None"
+            faction_str = lore.faction_text(player.get("factions")) or "None"
             return name, race, gender, class_name, faction_str
     except Exception as e:
         print(f"[ERROR] load_player_status_from_env_json error: {e}")
@@ -861,8 +868,8 @@ def format_environment_context(world_id):
     bounty = player.get("bounty", 0)
     reputation = player.get("reputation", 0)
     
-    factions = player.get("factions", [])
-    faction_str = ", ".join(factions) if factions else "None"
+    # The game sends factions as {name, rank_name, ...}; older data has plain names.
+    faction_str = lore.faction_text(player.get("factions")) or "None"
     
     eq_gear = player.get("equipped_gear", [])
     inv = player.get("inventory", [])
@@ -1016,89 +1023,71 @@ def tokenize(text):
     stop_words = {'the', 'and', 'you', 'was', 'for', 'with', 'that', 'this', 'from', 'they', 'have'}
     return [w for w in words if w not in stop_words]
 
-def search_game_database(world_id, prompt):
-    keywords = tokenize(prompt)[:30]  # Cap to prevent SQLite expression tree overflow
-    if not keywords:
-        return []
-    db = open_db(world_id)
-    if not db:
-        return []
-    
-    cursor = db.cursor()
-    query_parts = []
-    params = []
-    for kw in keywords:
-        query_parts.append("name LIKE ?")
-        params.append(f"%{kw}%")
-        
-    if not query_parts:
-        db.close()
-        return []
-        
-    sql = "SELECT name, id, type FROM game_database WHERE " + " OR ".join(query_parts) + " LIMIT 50"
-    try:
-        cursor.execute(sql, params)
-        rows = cursor.fetchall()
-    except Exception as e:
-        print(f"[AI RAG ERROR] Game DB SQL error: {e}")
-        db.close()
-        return []
-        
-    ranked = []
-    for name, entity_id, entity_type in rows:
-        tokens = tokenize(name)
-        score = sum(1 for kw in keywords if kw in tokens)
-        if score > 0:
-            ranked.append(((entity_type, name, entity_id), score))
-            
-    ranked.sort(key=lambda x: x[1], reverse=True)
-    results = []
-    for (entity_type, name, entity_id), score in ranked[:5]:
-        results.append(f"{entity_type}: \"{name}\" (ID: {entity_id})")
-    db.close()
-    return results
+def player_quest_stages(world_id):
+    """{quest id: stage} from the journal the game last sent (lore entries unlocked by quests)."""
+    for fname in ("environment.json", "player_tracker.json"):
+        path = os.path.join(get_world_dir(world_id), fname)
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+        except Exception:
+            continue
+        player = data.get("player", data) if fname == "environment.json" else data
+        quests = player.get("quests") if isinstance(player, dict) else None
+        if isinstance(quests, dict):
+            return {str(k).lower(): v for k, v in quests.items()}
+    return {}
 
-def search_custom_lore(world_id, prompt):
-    keywords = tokenize(prompt)[:30]  # Cap to prevent SQLite expression tree overflow
-    if not keywords:
-        return []
-    db = open_db(world_id)
-    if not db:
-        return []
-        
-    cursor = db.cursor()
-    query_parts = []
-    params = []
-    for kw in keywords:
-        query_parts.append("name LIKE ? OR lore LIKE ?")
-        params.extend([f"%{kw}%", f"%{kw}%"])
-        
-    if not query_parts:
-        db.close()
-        return []
-        
-    sql = "SELECT name, lore FROM custom_lore WHERE " + " OR ".join(query_parts) + " LIMIT 50"
+def lore_lines_for(world_id, profile, talk, speaker=""):
+    """The '### What You Know' prompt section for one speaker (see lore.py)."""
     try:
-        cursor.execute(sql, params)
-        rows = cursor.fetchall()
+        lines, entries = lore.library().prompt_lines(profile, talk, player_quest_stages(world_id))
+        if entries:
+            print(f"[LORE] {speaker or 'Speaker'} knows: {', '.join(e.id for e in entries)}")
+        return lines
     except Exception as e:
-        print(f"[AI RAG ERROR] Custom lore SQL error: {e}")
-        db.close()
+        print(f"[LORE ERROR] Could not build lore for {speaker or 'speaker'}: {e}")
+        return ["### What You Know", lore.CUTOFF_LINE, ""]
+
+_DUNMER_ADDRESS = re.compile(r"(?<![\w'])(muthsera|sera)(?![\w'])", re.IGNORECASE)
+
+def strip_dunmer_address(text):
+    """Replace the Dunmeri honorifics sera/muthsera with 'friend' (keeping a capital),
+    for replies by non-Dunmer speakers."""
+    if not text:
+        return text
+    def swap(m):
+        word = m.group(0)
+        return "Friend" if word[0].isupper() else "friend"
+    return _DUNMER_ADDRESS.sub(swap, text)
+
+def speech_rule_lines(target_stats):
+    """A direct rule for non-Dunmer speakers: the general accent guideline alone was
+    not enough, and an Imperial still said "sera" (Nov 29, 2026)."""
+    race = (target_stats or {}).get("race") if isinstance(target_stats, dict) else ""
+    if not race or lore.norm(race) in ("dark elf", "dunmer", "unknown"):
         return []
-        
-    ranked = []
-    for name, lore in rows:
-        tokens = tokenize(name) + tokenize(lore)
-        score = sum(1 for kw in keywords if kw in tokens)
-        if score > 0:
-            ranked.append(((name, lore), score))
-            
-    ranked.sort(key=lambda x: x[1], reverse=True)
-    results = []
-    for (name, lore), score in ranked[:5]:
-        results.append(f"{name}: {lore}")
-    db.close()
-    return results
+    return ["### How You Speak",
+            f"- You are a {race}, not a Dunmer. Never say 'sera', 'muthsera', 'n'wah' or 's'wit', and never call "
+            "anyone an 'outlander': those are Dunmer words. Address people the way your own people do (friend, "
+            "stranger, traveller, citizen, sir, madam, or their name), even if you said otherwise before.",
+            ""]
+
+def lore_texts_for(world_id, profiles, talk):
+    """Entry texts any of these speakers would know, cutoff first (narration and eavesdropping)."""
+    texts = [lore.CUTOFF_LINE]
+    try:
+        lib = lore.library()
+        quests = player_quest_stages(world_id)
+        seen = set()
+        for profile in profiles:
+            for e in lib.select(profile, talk, quests):
+                if e.id not in seen:
+                    seen.add(e.id)
+                    texts.append(e.text)
+    except Exception as e:
+        print(f"[LORE ERROR] Could not select lore: {e}")
+    return texts
 
 def retrieve_relevant_narrative(prompt, permanent_entries, top_n=3):
     prompt_tokens = tokenize(prompt)
@@ -1161,7 +1150,137 @@ def extract_json_from_text(text):
     return None
 
 
+def openrouter_error_text(err):
+    """The message OpenRouter put in an HTTP error body, if any."""
+    try:
+        body = json.loads(err.read().decode('utf-8', 'replace'))
+        error = body.get("error") or {}
+        if isinstance(error, dict):
+            return str(error.get("message") or "")
+        return str(error)
+    except Exception:
+        return ""
+
+
+def call_openrouter_api(api_key, model, system_instruction, conversation_history, max_tokens=600, response_mime_type=None, interactive=False, fallback_model=None):
+    """OpenRouter (OpenAI-style chat completions). Same contract as the Gemini call: text, or "" on failure."""
+    request_timeout = 12.0 if interactive else 30.0
+    messages = []
+    if system_instruction:
+        messages.append({"role": "system", "content": system_instruction})
+    if not conversation_history:
+        messages.append({"role": "user", "content": "Greet the player."})
+    else:
+        for msg in conversation_history:
+            role = msg.get("role", "user")
+            if role == "model":
+                role = "assistant"
+            elif role not in ("user", "assistant", "system"):
+                role = "user"
+            messages.append({"role": role, "content": msg.get("text", "")})
+
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+    }
+    want_json = response_mime_type == "application/json"
+    effort = AI_SETTINGS.get("openrouter_reasoning") or "none"
+    send_effort = effort != "default"
+    # Thinking uses up max_tokens, so a model that thinks gets extra room for the reply itself.
+    thinking_room = effort not in ("none", "default")
+    max_retries = 1 if interactive else 3
+    retry_delay = 2.0
+    attempt = 0
+    while attempt < max_retries:
+        payload = {
+            "model": model,
+            "messages": messages,
+            "max_tokens": max_tokens + (OPENROUTER_THINKING_ROOM if thinking_room else 0),
+            "temperature": 0.7,
+        }
+        if send_effort:
+            payload["reasoning"] = {"effort": effort}
+        if thinking_room:
+            payload.setdefault("reasoning", {})["exclude"] = True  # Living Morrowind never shows the thinking
+        if want_json:
+            payload["response_format"] = {"type": "json_object"}
+        req = urllib.request.Request(OPENROUTER_URL, data=json.dumps(payload).encode('utf-8'), headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=request_timeout) as response:
+                res_json = json.loads(response.read().decode('utf-8'))
+            if res_json.get("error"):
+                print(f"[OpenRouter ERROR] Model '{model}' returned an error: {res_json.get('error')}")
+                break
+            choices = res_json.get("choices") or []
+            if not choices:
+                print(f"[AI CORE WARNING] OpenRouter: no choices in response from '{model}': {res_json}")
+                break
+            message = choices[0].get("message") or {}
+            text = message.get("content") or ""
+            if isinstance(text, list):
+                text = "".join(part.get("text", "") for part in text if isinstance(part, dict))
+            text = text.strip()
+            if not text:
+                finish = choices[0].get("finish_reason")
+                if finish == "length" and not thinking_room:
+                    # The model spent the whole budget thinking. Ask once more with room to think.
+                    print(f"[OpenRouter WARNING] '{model}' used its whole reply budget on hidden thinking. Retrying with more room...")
+                    thinking_room = True
+                    continue
+                print(f"[AI CORE WARNING] OpenRouter: '{model}' sent an empty reply (finish_reason: {finish}).")
+                break
+            return text
+        except urllib.error.HTTPError as e:
+            detail = openrouter_error_text(e)
+            if e.code == 401:
+                print("[OpenRouter ERROR] HTTP 401: OpenRouter rejected your API key. Check OPENROUTER_API_KEY in .env, or make a new key at https://openrouter.ai/keys")
+                return ""
+            if e.code == 402:
+                print("[OpenRouter ERROR] HTTP 402: your OpenRouter account is out of credits. Add credits at https://openrouter.ai/credits, or set AI_PROVIDER=gemini in .env to use free Gemini.")
+                return ""
+            if e.code == 400 and send_effort and effort == "none" and (not want_json or "reason" in detail.lower() or "effort" in detail.lower()):
+                # Some models always think and reject effort "none". Let them think, with room to answer.
+                print(f"[OpenRouter WARNING] '{model}' cannot turn off thinking ({detail or 'HTTP 400'}). Retrying with room to think...")
+                send_effort = False
+                thinking_room = True
+                continue
+            if e.code == 400 and want_json:
+                # Some models do not accept JSON mode. Ask again without it; the prompt still asks for JSON.
+                print(f"[OpenRouter WARNING] '{model}' refused JSON mode ({detail or 'HTTP 400'}). Retrying without it...")
+                want_json = False
+                continue
+            if e.code in [408, 429, 500, 502, 503, 504] and attempt < max_retries - 1:
+                base_delay = 4.0 if e.code == 429 else retry_delay
+                sleep_time = base_delay * (2 ** attempt)
+                print(f"[OpenRouter WARNING] HTTP {e.code} for model '{model}'. Retrying in {sleep_time:.2f}s... (Attempt {attempt + 1}/{max_retries})")
+                time.sleep(sleep_time)
+                attempt += 1
+                continue
+            print(f"[OpenRouter ERROR] HTTP {e.code} on model '{model}': {detail or e.reason}")
+            break
+        except urllib.error.URLError as e:
+            if attempt < max_retries - 1:
+                sleep_time = retry_delay * (2 ** attempt)
+                print(f"[OpenRouter WARNING] Connection failed for '{model}': {e}. Retrying in {sleep_time:.2f}s... (Attempt {attempt + 1}/{max_retries})")
+                time.sleep(sleep_time)
+                attempt += 1
+                continue
+            print(f"[OpenRouter ERROR] Connection failed permanently on '{model}': {e}")
+            break
+        except Exception as e:
+            print(f"[OpenRouter ERROR] Request failed on '{model}': {e}")
+            break
+
+    if fallback_model and fallback_model != model:
+        print(f"[AI CORE FAILOVER] Model '{model}' failed. Failing over to backup model '{fallback_model}'...")
+        return call_openrouter_api(api_key, fallback_model, system_instruction, conversation_history, max_tokens=max_tokens, response_mime_type=response_mime_type, interactive=interactive, fallback_model=None)
+    return ""
+
+
 def call_gemini_api(api_key, model, system_instruction, conversation_history, max_tokens=600, fallback_model="gemini-3.1-flash-lite-preview", response_mime_type=None, interactive=False):
+    if AI_SETTINGS.get("provider") == "openrouter":
+        # Callers pass Gemini's default fallback; OpenRouter uses its own from .env.
+        return call_openrouter_api(api_key, model, system_instruction, conversation_history, max_tokens=max_tokens, response_mime_type=response_mime_type, interactive=interactive, fallback_model=AI_SETTINGS.get("openrouter_fallback") or None)
     # A player is waiting on interactive calls: one quick try per model, then fail over.
     request_timeout = 12.0 if interactive else 30.0
     clean_model = model.replace("models/", "") if model else model
@@ -1556,17 +1675,17 @@ def trigger_scribe_auto_narration(api_key, model_name, world_id, custom_sys_prom
         
     narrator_mem["short_term"].append({"role": "user", "text": recent_events + "\nWrite the next entry in the chronicle based on these events and the environment."})
     
-    # Search game database and custom lore for scribe context
+    # Lore library entries for what's happening (the narrator knows the land's lore)
     search_query = f"{env_context} {' '.join(action_log.get('short_term', []))}"
-    db_ref_entries = search_game_database(world_id, search_query)
-    custom_lore_entries = search_custom_lore(world_id, search_query)
-    
-    sys_prompt_str = prompt_generator.build_auto_narration_prompt(dm_prompt, custom_sys_prompt, quest_log, env_context, action_log, db_ref_entries, custom_lore_entries, configs, location=prompt_generator._location_for_world(world_id))
+    location = prompt_generator._location_for_world(world_id)
+    custom_lore_entries = lore_texts_for(world_id, [lore.Profile.for_narrator(location)], search_query)
+
+    sys_prompt_str = prompt_generator.build_auto_narration_prompt(dm_prompt, custom_sys_prompt, quest_log, env_context, action_log, [], custom_lore_entries, configs, location=location)
     
     # Write prompt logic info
     prompt_generator.write_prompt_logic_info(world_id, sys_prompt_str, narrator_mem["short_term"], "Write the next entry in the chronicle based on these events and the environment.")
     
-    print("[AI SCRIBE AUTO] Querying Gemini...")
+    print("[AI SCRIBE AUTO] Querying the AI model...")
     reply = call_gemini_api(api_key, model_name, sys_prompt_str, narrator_mem["short_term"])
     reply = clean_utf8_to_ansi(reply)
     
@@ -1667,11 +1786,15 @@ def handle_listen_to_conversation(api_key, model_name, world_id, request_data):
     configs = prompt_generator.load_customization_files()
     env_context = format_environment_context(world_id)
     
-    # Search game database and custom lore for conversation context
-    search_query = f"{' '.join(npc_names)} {env_context}"
-    db_ref_entries = search_game_database(world_id, search_query)
-    custom_lore_entries = search_custom_lore(world_id, search_query)
-    
+    # Lore library entries any of the speakers would know (eavesdropping has no player line,
+    # so match on their recent talk and the scene)
+    recent_talk = " ".join(m.get("text", "") for m in listen_mem["short_term"][-4:] if isinstance(m, dict))
+    search_query = f"{' '.join(npc_names)} {recent_talk} {env_context}"
+    location = prompt_generator._location_for_world(world_id)
+    profiles = [lore.Profile.from_target(p, location) for p in participants if isinstance(p, dict)]
+    custom_lore_entries = lore_texts_for(world_id, profiles, search_query)
+    db_ref_entries = []
+
     sys_prompt_str = prompt_generator.build_listen_prompt(
         npc_names=npc_names,
         participant_sheets=participant_sheets,
@@ -1711,6 +1834,53 @@ def handle_listen_to_conversation(api_key, model_name, world_id, request_data):
                 
     return json.dumps({"reply": reply})
 
+def fill_dialogue_placeholders(text, world_id, npc_name=None):
+    """Fill in the game's dialogue placeholders (%PCName, %PCRace, ...) in recorded lines.
+
+    Matching ignores case: Morrowind and Tamriel Rebuilt write "%PCRace", which the old
+    pattern %[Pp]c[Rr]ace missed, so NPCs copied the raw placeholder (Nov 29, 2026).
+    Player placeholders are always filled; NPC ones only when npc_name is given."""
+    if not text or "%" not in text:
+        return text
+    try:
+        p_name, p_race, _, p_class, p_faction = load_player_status_from_env_json(world_id)
+        if not p_faction or p_faction == "None":
+            p_faction = "No faction"
+    except Exception:
+        p_name, p_race, p_class, p_faction = "the player", "outlander", "adventurer", "none"
+    cell = ""
+    try:
+        with open(os.path.join(get_world_dir(world_id), "environment.json"), 'r', encoding='utf-8') as f:
+            cell = (json.load(f).get("active_cell") or "").split(",")[0].strip()
+    except Exception:
+        pass
+    flags = re.IGNORECASE
+    # Longer names first, so %PCName is not read as %PC followed by "Name".
+    player = [
+        (r'%PCCrimeLevel\b', "your bounty"),
+        (r'%NextPCRank\b', "the next rank"),
+        (r'%PCFaction\b', p_faction),
+        (r'%PCClass\b', p_class),
+        (r'%PCRace\b', p_race),
+        (r'%PCRank\b', "friend"),
+        (r'%PCName\b', p_name),
+    ]
+    for pattern, value in player:
+        text = re.sub(pattern, lambda m, v=value: v, text, flags=flags)
+    if cell:
+        text = re.sub(r'%Cell\b', lambda m: cell, text, flags=flags)
+    if npc_name:
+        npc = [
+            (r'%Faction\b', "faction"),
+            (r'%Class\b', "commoner"),
+            (r'%Race\b', "native"),
+            (r'%Rank\b', "rank"),
+            (r'%Name\b', npc_name),
+        ]
+        for pattern, value in npc:
+            text = re.sub(pattern, lambda m, v=value: v, text, flags=flags)
+    return text
+
 def clean_dialogue_text(text, npc_name, world_id):
     if not text:
         return ""
@@ -1722,26 +1892,9 @@ def clean_dialogue_text(text, npc_name, world_id):
     text = re.sub(r'\b[Ll]ink\b', '', text)
     text = text.replace('[]', '')
     
-    # 3. Replace player placeholders
-    try:
-        p_name, p_race, _, p_class, p_faction = load_player_status_from_env_json(world_id)
-        if not p_faction or p_faction == "None":
-            p_faction = "No faction"
-    except Exception:
-        p_name, p_race, p_class, p_faction = "the player", "outlander", "adventurer", "none"
-        
-    text = re.sub(r'%[Pp]c[Nn]ame\b', p_name, text)
-    text = re.sub(r'%[Pp]c[Cc]lass\b', p_class, text)
-    text = re.sub(r'%[Pp]c[Rr]ace\b', p_race, text)
-    text = re.sub(r'%[Pp]c[Ff]action\b', p_faction, text)
-    
-    # 4. Replace NPC placeholders
-    text = re.sub(r'%[Nn]ame\b', npc_name, text)
-    text = re.sub(r'%[Cc]lass\b', "commoner", text)
-    text = re.sub(r'%[Rr]ace\b', "native", text)
-    text = re.sub(r'%[Ff]action\b', "faction", text)
-    text = re.sub(r'%[Rr]ank\b', "rank", text)
-    
+    # 3-4. Replace the game's player and NPC placeholders
+    text = fill_dialogue_placeholders(text, world_id, npc_name)
+
     # 5. Clean up spacing and trailing punctuation
     text = re.sub(r'\s+', ' ', text)
     text = text.strip()
@@ -1986,13 +2139,15 @@ def update_environment_from_payload(world_id, request_data):
                 cursor = db.cursor()
                 try:
                     for f in factions:
-                        f_id = f.get("id") or f.get("name")
-                        f_rank = f.get("rank", 0)
+                        if not isinstance(f, dict):
+                            continue
+                        f_id = f.get("name") or f.get("id")
+                        rank_name = f.get("rank_name") or f"Rank {f.get('rank', 0)}"
                         if f_id:
-                            cursor.execute("""INSERT OR REPLACE INTO player_factions 
+                            cursor.execute("""INSERT OR REPLACE INTO player_factions
                                              (world_id, faction_name, rank_name, is_custom, status)
-                                             VALUES (?, ?, ?, 0, 'joined')""",
-                                           (world_id, str(f_id), f"Rank {f_rank}"))
+                                             VALUES (?, ?, ?, 0, ?)""",
+                                           (world_id, str(f_id), rank_name, "expelled" if f.get("expelled") else "joined"))
                     db.commit()
                 except Exception as fe:
                     print(f"[AI CORE ERROR] Failed to update player factions: {fe}")
@@ -2088,7 +2243,6 @@ def _process_request_impl(api_key, model_name, payload):
     
     if command in ["load_game", "sync_environment"]:
         check_and_import_game_database(world_id)
-        check_and_import_custom_lore(world_id)
         update_environment_from_payload(world_id, request_data)
         try:
             chat_layout.update()
@@ -2103,7 +2257,6 @@ def _process_request_impl(api_key, model_name, payload):
         new_session_id  = request_data.get("new_session_id")
         handle_save_game(frozen_save_id, prev_session_id, new_session_id)
         check_and_import_game_database(frozen_save_id)
-        check_and_import_custom_lore(frozen_save_id)
         update_environment_from_payload(frozen_save_id, request_data)
         return json.dumps({"status": "ok"})
 
@@ -2120,7 +2273,6 @@ def _process_request_impl(api_key, model_name, payload):
         return addon_res
         
     check_and_import_game_database(world_id)
-    check_and_import_custom_lore(world_id)
     
     if command == "record_event":
         event_text = request_data.get("event")
@@ -2222,7 +2374,7 @@ def _process_request_impl(api_key, model_name, payload):
             if len(direct_user_msgs) > 0:
                 last_user_msg = direct_user_msgs[-1].get("text", "").lower()
                 if any(w in last_user_msg for w in ["goodbye", "farewell", "bye", "see you", "leaving"]):
-                    effective_prompt = "The player previously said goodbye and has now returned shortly after to speak with you again. Deliver a natural re-engagement greeting acknowledging seeing them again so soon (e.g. 'Back so soon?', 'Did you forget to ask me something, sera?', 'Ah, you're back—what else is on your mind?'). Do NOT give a cold, first-time stranger intro!"
+                    effective_prompt = "The player previously said goodbye and has now returned shortly after to speak with you again. Deliver a natural re-engagement greeting acknowledging seeing them again so soon (e.g. 'Back so soon?', 'Did you forget to ask me something?', 'Ah, you're back—what else is on your mind?'). Do NOT give a cold, first-time stranger intro!"
                 else:
                     effective_prompt = "The player accidentally exited and re-opened the dialogue window while you were right in the middle of an active conversation! Do NOT greet them, say hello, or ask why they returned. Seamlessly resume the ongoing conversation right where you left off (e.g. 'As I was saying...', 'Where were we?', or directly continuing your previous thought without any greeting)."
             else:
@@ -2265,19 +2417,28 @@ def _process_request_impl(api_key, model_name, payload):
                 sys_prompt_lines.append(f"- {entry}")
             sys_prompt_lines.append("")
             
-    db_ref_entries = search_game_database(world_id, prompt)
-    if db_ref_entries:
-        sys_prompt_lines.append("### Game Database Factsheet (ESM/ESP Records Referenced)")
-        for db_entry in db_ref_entries:
-            sys_prompt_lines.append(f"- {db_entry}")
-        sys_prompt_lines.append("")
-        
-    custom_lore_entries = search_custom_lore(world_id, prompt)
-    if custom_lore_entries:
-        sys_prompt_lines.append("### Custom Lore & Mod Information")
-        for entry in custom_lore_entries:
-            sys_prompt_lines.append(f"- {entry}")
-        sys_prompt_lines.append("")
+    # Scoped lore: what this NPC would know about what's being talked about.
+    # Match on the player's line plus the NPC's last reply, so follow-ups stay on topic.
+    non_dunmer_speaker = False
+    if entity_type != "Creature":
+        speaker_mem = narrator_mem if is_narrator else npc_mem
+        last_reply = next((m.get("text", "") for m in reversed(speaker_mem.get("short_term", []))
+                           if isinstance(m, dict) and m.get("role") == "model"), "")
+        target_stats = None if is_narrator else load_target_stats_from_env(world_id, npc_id)
+        if is_narrator:
+            profile = lore.Profile.for_narrator(loc_info)
+        else:
+            profile = lore.Profile.from_target(target_stats, loc_info)
+        sys_prompt_lines.extend(lore_lines_for(world_id, profile, f"{prompt} {last_reply}", speaker=npc_name))
+        rule = speech_rule_lines(target_stats)
+        sys_prompt_lines.extend(rule)
+        if rule:
+            # The model copies its own earlier lines, so a non-Dunmer who said "sera" before
+            # keeps saying it despite the rule (Lasskr, Nov 29): clean their past replies too.
+            non_dunmer_speaker = True
+            for m in npc_mem.get("short_term", []):
+                if isinstance(m, dict) and m.get("role") == "model":
+                    m["text"] = strip_dunmer_address(m.get("text", ""))
 
     addon_manager.modify_system_prompt(world_id, npc_id, npc_name, prompt, sys_prompt_lines)
     final_sys_prompt = "\n".join(sys_prompt_lines)
@@ -2312,6 +2473,8 @@ def _process_request_impl(api_key, model_name, payload):
         
         reply = call_gemini_api(api_key, model_name, final_sys_prompt, npc_mem["short_term"], interactive=True)
         reply = clean_utf8_to_ansi(reply)
+        if non_dunmer_speaker:
+            reply = strip_dunmer_address(reply)
         if not reply:
             # Keep failed attempts out of this NPC's memory and the campaign log.
             if npc_mem["short_term"] and npc_mem["short_term"][-1].get("role") == "user":
@@ -2531,7 +2694,10 @@ def openmw_log_watcher_thread(api_key, model_name):
         is_fire_and_forget = False
         try:
             req_check = json.loads(raw_payload) if isinstance(raw_payload, str) else raw_payload
-            is_fire_and_forget = req_check.get("command") in ["fork", "record_event", "record_dialogue"]
+            # Nothing in the game waits for these; writing a response for them could
+            # overwrite a pending NPC reply in ai_response.json.
+            is_fire_and_forget = req_check.get("command") in ["fork", "record_event", "record_dialogue",
+                                                              "save_game", "load_game", "sync_environment"]
         except Exception:
             pass
 
@@ -2702,7 +2868,11 @@ def main():
     if not api_key:
         sys.exit(1)
         
-    print(f"[AI CORE HUB] Loaded configuration: Primary={model_name}, Fallback={fallback_model}, Lightweight={lightweight_model}")
+    if AI_SETTINGS["provider"] == "openrouter":
+        print(f"[AI CORE HUB] Loaded configuration: Provider=OpenRouter, Model={model_name}, Fallback={fallback_model or 'none'}")
+        print("[AI CORE HUB] OpenRouter bills your account per reply. Check usage at https://openrouter.ai/activity")
+    else:
+        print(f"[AI CORE HUB] Loaded configuration: Provider=Gemini, Primary={model_name}, Fallback={fallback_model}, Lightweight={lightweight_model}")
     
     # Ensure base OpenMW config directory exists
     os.makedirs(get_primary_config_dir(), exist_ok=True)
@@ -2763,7 +2933,7 @@ def main():
         if sample_reply:
             print(f"[AI CORE TEST] Sample Generation ({role_name}): \"{sample_reply.strip()}\"")
         else:
-            print("[AI CORE WARNING] Sample generation returned an empty response. Please verify your GEMINI_API_KEY in .env.")
+            print(f"[AI CORE WARNING] Sample generation returned an empty response. Check your {'OpenRouter' if AI_SETTINGS['provider'] == 'openrouter' else 'Gemini'} API key and model. {key_help()}")
     except Exception as sample_err:
         print(f"[AI CORE WARNING] Sample generation encountered an issue: {sample_err}")
     

@@ -1,0 +1,161 @@
+Living Morrowind
+Talk to anyone in Morrowind in your own words, right inside the vanilla dialogue menu.
+
+----------------------------------------
+
+Living Morrowind gives every NPC and creature an AI-driven voice for OpenMW. Start a conversation as usual, click * Chat * in the topic list, and say whatever you like. NPCs answer in character, remember you between visits, notice your gear, bounty, deeds and surroundings, and can trade and hand over items.
+
+Regular topics, Barter, Persuasion and Goodbye all keep working, so free conversation sits alongside the vanilla dialogue instead of replacing it.
+
+Based on Sentient Morrowind (https://www.nexusmods.com/morrowind/mods/60221) by BooskTheBold, and published here with his permission.
+
+What's new in 1.2.0
+-------------------
+
+- NPCs know their world, and only what they should. A new lore library of about 400 short entries, written from UESP (https://en.uesp.net), covers Morrowind's history, the Tribunal and the Daedra, the Great Houses and guilds, towns and regions, daily life, creatures, magic and the Dwemer. Each reply gets only the few entries that fit what you're talking about and who you're talking to: their faction and rank, skills, class, race and home town decide what they know. Ask a farmer about the Dwemer and you'll hear the common tale; ask a Telvanni master and you'll get the scholar's version. NPCs outside their depth say so instead of reciting lore they couldn't know.
+- Every land has its own lore: Vvardenfell, Solstheim, mainland Morrowind (Tamriel Rebuilt), Skyrim (Skyrim: Home of the Nords) and Cyrodiil (Project Cyrodiil), right down to a short summary of each town for the people who live there.
+- A 3E 427 knowledge cutoff. NPCs know the world as it stands when you step off the boat, and never talk about later eras. The big events of the year (the Nerevarine, the Hortator, Dagoth Ur, the news from Mournhold, Raven Rock and the Bloodmoon) become public news only once your journal shows they've happened. Local rumours, like Fargoth's missing ring, stop once you've dealt with them.
+- NPCs know their own faction and rank. A Hlaalu Oathman or a Mages Guild Wizard now knows that's what they are.
+- Choose your AI model. Free Google Gemini is still the default. If you'd like a different or stronger model, Living Morrowind can now use OpenRouter (https://openrouter.ai), which is paid; see below.
+- Dunmer slang stays with the Dunmer. Only Dark Elves call you sera, muthsera, n'wah, s'wit or outlander; Nords, Imperials and the rest use their own words.
+- Fixes: the landmass map no longer ends up empty when Mod Organizer's OpenMW Player saves its config without a plugin list, and saving the game no longer sends the AI a message too long for OpenMW's log, so your saves are now recorded reliably. NPCs also no longer repeat raw game placeholders like "%PCRace" from Tamriel Rebuilt dialogue, and Tamriel Data races appear by their proper names.
+
+Features
+--------
+
+- Chat inside the vanilla dialogue menu. Click * Chat *, click the input bar under the dialogue window, type, and press Enter. Replies appear in the normal dialogue history. Switch to any regular topic whenever you like, then click the bar again to keep chatting. You can drag the bar by its Say: label.
+- NPCs who remember you. Each NPC keeps a memory of what you talked about and did together, saved per playthrough, plus a personality of their own that stays consistent.
+- Aware of what they can see. NPCs notice your race, class, equipment, bounty and the people and objects nearby, and react to what you have been up to. They only react to a weapon you have actually drawn, not one sheathed on your back.
+- Aware of where they are. Living Morrowind scans your load order and knows which land you're in, even indoors. On Vvardenfell, people complain about ash storms only when one is really blowing. Elsewhere they talk about their own land (see below).
+- Trading in conversation. NPCs can offer you items or ask for them. Accept or Decline, and Give or Refuse buttons, appear above the chat bar. Quest-critical items and artifacts are protected.
+- Narrator and eavesdropping. Outside dialogue, look at an NPC or creature and press K for the AI window. Press K with nobody targeted to open the narrator, who can describe the scene or let you listen in on nearby conversations.
+- No hotkey accidents. Hotkeys from other mods, such as lockpick and torch keys, are blocked while the dialogue menu is open, and any stray change to your equipment is undone.
+- Lore that fits the speaker. A library of about 400 lore entries from UESP, filtered by each NPC's faction, rank, skills, class, race and town, with a knowledge cutoff of 3E 427 and news that follows your journal.
+- Your choice of AI. Free Google Gemini by default, or any model on OpenRouter if you prefer to pay for a stronger one.
+- Reliable replies. If the AI service is busy, Living Morrowind switches to a backup model quickly, and a slow reply still appears in the conversation when it arrives.
+
+Lands it knows
+--------------
+
+- Vvardenfell: ash storms (only during a real one), the Blight, the Great Houses and the Tribunal.
+- Solstheim (Bloodmoon or Tomb of the Snow Prince): snow and blizzards, the Skaal, rieklings, Fort Frostmoth and Raven Rock.
+- Mainland Morrowind (Tamriel Rebuilt): Houses Indoril and Dres, Mournhold, Necrom and Old Ebonheart.
+- Skyrim (Skyrim: Home of the Nords, New Windhelm): jarls, Reachmen, Nordic barrows and Windhelm.
+- Cyrodiil (Project Cyrodiil): the Gold Coast, Anvil, Colovian wine and the Nine Divines.
+- Oblivion (Daedric-realm mods): the realm's Daedric Prince.
+
+----------------------------------------
+
+Requirements
+------------
+
+- OpenMW 0.51. This is the version it's tested on. 0.49 and 0.50 are untested for in-menu chat.
+- Windows. Linux and macOS should work but are untested.
+- Python 3.10 or newer, free from python.org (https://www.python.org/downloads/). Living Morrowind uses only Python itself, so nothing else is downloaded.
+- A free Google Gemini API key from Google AI Studio (https://aistudio.google.com/).
+- Mod Organizer 2 with the OpenMW Player plugin is recommended (most OpenMW modlists, such as NEMAS, already use it). Manual installs also work.
+- An internet connection while you play.
+
+Installation (Mod Organizer 2)
+------------------------------
+
+1. Install Python. Download Python 3.10 or newer from python.org (https://www.python.org/downloads/) and run the installer. Tick Add python.exe to PATH if it offers it. Skip this if you already have Python 3.10 or newer.
+2. Get your API key. Go to Google AI Studio (https://aistudio.google.com/), sign in, choose Get API key, and create a key. Keep it handy.
+3. Install the mod. In MO2, choose Install a new mod from an archive, pick the Living Morrowind zip, and tick the mod in the left pane.
+4. Enable both plugins. In MO2's Plugins tab, tick living_morrowind.omwscripts (OpenMW Player shows it as living_morrowind.omwscripts.esp) and living_morrowind_chat.esp.
+5. Add your key. Right-click Living Morrowind in MO2, choose Open in Explorer, and open PASTE YOUR GEMINI API KEY HERE.txt. Replace its last line with your key and save.
+6. If you use Sentient Morrowind, disable it. Living Morrowind replaces it, and running both at once causes conflicts.
+
+Every time you play
+-------------------
+
+1. In the Living Morrowind folder (MO2: right-click the mod, Open in Explorer), double-click Start Living Morrowind.py. A window opens. Leave it open while you play. Closing it switches the AI off.
+2. Launch OpenMW from MO2 as usual.
+3. Talk to anyone, click * Chat *, click the input bar, and type.
+
+The first start remembers your key and takes a few extra seconds to map your load order. If Start Living Morrowind.py opens in a text editor, right-click it, choose Open with, pick Python, and tick Always use this app.
+
+Optional: other AI models through OpenRouter (paid)
+---------------------------------------------------
+
+Living Morrowind uses free Google Gemini by default. If you want a different or stronger model, you can use OpenRouter (https://openrouter.ai) instead. OpenRouter is not free: you buy credits and pay for every reply at the price of the model you choose.
+1. Create an OpenRouter account, add credits, and make a key at openrouter.ai/keys. It starts with sk-or-.
+2. Choose a model at openrouter.ai/models and copy its ID.
+3. Paste the OpenRouter key into PASTE YOUR GEMINI API KEY HERE.txt (the same file) and run Start Living Morrowind.py. It asks once for the model ID.
+
+To go back to free Gemini, open the .env file in the mod folder and change AI_PROVIDER=openrouter to AI_PROVIDER=gemini. Your spending is shown at openrouter.ai/activity.
+
+Updating
+--------
+
+1. Close OpenMW and the Living Morrowind window.
+2. In MO2, install the new zip and choose Merge when asked, not Replace. Your NPC memories are stored inside the mod folder, and Merge keeps them. Your API key is remembered separately from the key file, so it survives the update too.
+3. Run Start Living Morrowind.py again, then launch the game. The first start after updating may take a little longer while it maps your load order.
+
+Existing saves carry on as before. NPCs you've already met keep their memories and personalities, and start drawing on the lore library straight away.
+
+Coming from Sentient Morrowind
+------------------------------
+
+Copy the scripts/sentient_morrowind/worlds folder from Sentient Morrowind into scripts/living_morrowind/worlds in Living Morrowind. Your existing saves keep their NPC memories.
+
+Manual install (without MO2)
+----------------------------
+
+1. Extract the zip to a folder of its own, for example C:\Games\Living Morrowind. Keep all its files together.
+2. Add that folder in the OpenMW Launcher's Data Files tab, then tick living_morrowind.omwscripts and living_morrowind_chat.esp. Or add these lines to openmw.cfg:
+       data="C:/Games/Living Morrowind"
+       content=living_morrowind_chat.esp
+       content=living_morrowind.omwscripts
+3. Paste your key into PASTE YOUR GEMINI API KEY HERE.txt, double-click Start Living Morrowind.py, and start OpenMW.
+
+Without MO2, Living Morrowind reads your load order from OpenMW's standard config folder (Documents\My Games\OpenMW on Windows).
+
+----------------------------------------
+
+Troubleshooting
+---------------
+
+- Double-clicking the .py file does nothing, or the window says Living Morrowind needs Python 3.10 or newer: install Python from python.org with Add python.exe to PATH ticked, then try again.
+- The .py file opens in a text editor: right-click it, choose Open with, pick Python, and tick Always use this app.
+- NPCs don't answer, or say "Still waiting": check that the Living Morrowind window is open and shows no errors. A wrong key or Google's free-tier limits are the usual causes. The full log is daemon_debug.log in the mod folder.
+- There's no * Chat * topic: make sure living_morrowind_chat.esp is ticked in the Plugins tab.
+- The chat bar is in the wrong place: drag it by its Say: label. It remembers the new spot.
+- NPCs think they're in the wrong land: delete landmass_map.json in the mod folder and restart Start Living Morrowind.py to rebuild it.
+- Manual install: NPCs never answer (for example, the game and mod are on D: and openmw.log is on C:). Living Morrowind talks to the game through OpenMW's log file, openmw.log, and looks for it in Documents\My Games\OpenMW, whatever drive that's on. When it starts, its window shows "Detected active OpenMW log: <path>". If it finds no log even after you've played, or shows a different openmw.log from the one the game writes, tell it where the log is. No junction or copying is needed:
+  1. Find the openmw.log the game updates each time you play. On Windows it's usually C:\Users\<you>\Documents\My Games\OpenMW\openmw.log, with openmw.cfg in the same folder.
+  2. Open .env in the Living Morrowind folder with Notepad (Start Living Morrowind.py creates it the first time it runs) and add two lines with your own paths, using forward slashes:
+       OPENMW_LOG=C:/Users/<you>/Documents/My Games/OpenMW/openmw.log
+       OPENMW_CFG=C:/Users/<you>/Documents/My Games/OpenMW/openmw.cfg
+  3. Save, close the Living Morrowind window, and run Start Living Morrowind.py again. The window should now show that path.
+  Also make sure there is only one copy of Living Morrowind in OpenMW's data folders, and that it's the folder you run Start Living Morrowind.py from.
+- Change your API key: paste the new key into PASTE YOUR GEMINI API KEY HERE.txt and restart Start Living Morrowind.py.
+
+AI use, privacy and cost
+------------------------
+
+- AI use: NPC replies, narration and memory summaries are generated while you play by Google's Gemini models (or the OpenRouter model you choose), using your own API key. Living Morrowind's code was developed with the help of AI coding tools.
+- Privacy: what you type, plus details of your character, location, nearby NPCs and recent actions, is sent to Google to generate replies. Your key and NPC memories stay on your PC, in the mod folder.
+- Cost: Google's free tier has usage limits. If you enable billing in Google AI Studio, Google may charge you for use. Check Google's current pricing and terms.
+- If you use OpenRouter: the same details go to OpenRouter and the company behind the model you pick, and you pay OpenRouter for every reply. Check the model's price and data policy on its OpenRouter page.
+
+Compatibility
+-------------
+
+- Don't run it together with Sentient Morrowind.
+- Tested in the NEMAS modlist, with Tamriel Rebuilt, Project Cyrodiil, Skyrim: Home of the Nords and Tomb of the Snow Prince.
+- The hotkey block covers mods that use OpenMW's input bindings. If you type before clicking the chat bar, a few mods that read keys directly may still react.
+
+Source code and GitHub edition
+------------------------------
+
+The source code is on GitHub (https://github.com/MVXK21/Living-Morrowind). This Nexus edition starts with a Python launcher, Start Living Morrowind.py. The GitHub edition uses a Windows batch launcher instead. The mod itself is the same in both.
+
+Credits
+-------
+
+- BooskTheBold, author of Sentient Morrowind (https://www.nexusmods.com/morrowind/mods/60221), the original mod this is built on: the AI daemon, OpenMW Lua scripts, dialogue UI, memory system and prompt design. Please endorse the original.
+- The lore library NPCs draw on is adapted from the Unofficial Elder Scrolls Pages (UESP, https://en.uesp.net), written in our own words and licensed under CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5/). This licence covers only the lore folder.
+- MVXK21: Living Morrowind's in-menu chat, location awareness, lore library, OpenRouter support, Mod Organizer 2 packaging and fixes.
+- Lore for the mainland is written from UESP's Tamriel Rebuilt pages, and town details for Skyrim and Cyrodiil from the places those mods build.
+- Location awareness reads data from Tamriel Rebuilt (https://www.tamriel-rebuilt.org/), Project Tamriel's Project Cyrodiil and Skyrim: Home of the Nords (https://www.project-tamriel.com/), and Tomb of the Snow Prince when they're in your load order. No files from those mods are included.
