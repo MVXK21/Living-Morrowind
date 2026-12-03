@@ -90,16 +90,43 @@ local function sameActor(a, b)
     return ok and same
 end
 
-local function itemDescription(items)
+-- An item's in-game name, from the player's or the NPC's inventory.
+local function itemName(id, actor)
+    local name = nil
+    for _, owner in ipairs({ self, actor }) do
+        if owner and not name then
+            pcall(function()
+                local it = types.Actor.inventory(owner):find(id)
+                if it then name = it.type.record(it).name end
+            end)
+        end
+    end
+    if not name and tostring(id):lower():match("^gold_") then name = "Gold" end
+    return (name and name:match("^%s*(.-)%s*$")) or (tostring(id or "item"):gsub("_", " "))
+end
+
+local function itemDescription(items, actor)
     local names = {}
     for _, it in ipairs(items or {}) do
-        local label = (it.id or "item"):gsub("_", " ")
+        local label = itemName(it.id, actor or sessionActor)
         if it.count and it.count > 1 then
             label = tostring(it.count) .. " " .. label
         end
         table.insert(names, label)
     end
     return table.concat(names, ", ")
+end
+
+-- The requested items the player doesn't carry enough of (nil if they have them all).
+local function missingItems(items)
+    local missing = {}
+    for _, it in ipairs(items or {}) do
+        local have = 0
+        pcall(function() have = types.Actor.inventory(self):countOf(it.id) end)
+        if have < (it.count or 1) then table.insert(missing, it) end
+    end
+    if #missing > 0 then return missing end
+    return nil
 end
 
 -- ─── Placement ───────────────────────────────────────────────────────────────
@@ -270,12 +297,12 @@ end
 local sendToNpc -- forward declaration
 local refreshOffers
 
-local function resolveItems(verb, event, eventData, followUp, items)
-    local desc = itemDescription(items)
+-- events: list of { name, data } global events that move the items.
+local function resolveItems(verb, events, followUp, desc)
     offered, requested = nil, nil
     refreshOffers()
-    if event then
-        pcall(function() core.sendGlobalEvent(event, eventData) end)
+    for _, ev in ipairs(events or {}) do
+        pcall(function() core.sendGlobalEvent(ev[1], ev[2]) end)
     end
     showInHistory("You " .. verb .. " " .. desc .. ".")
     local who = deps.ser.getPlayerData().name or "Player"
@@ -289,28 +316,49 @@ end
 local function offerLayout()
     local buttons = {}
     local spacer = { type = ui.TYPE.Widget, props = { size = util.vector2(GAP * 2, 0) } }
-    if offered then
-        local items = offered
-        local desc = itemDescription(items)
-        table.insert(buttons, deps.makeButton("Accept " .. desc, function()
-            resolveItems("accepted", "LivingMW_GiveItem", { target = self.object or self, items = items },
-                "The player accepted %s from you.", items)
+    local npc = sessionActor
+    local function give(items) return { "LivingMW_GiveItem", { target = self.object or self, source = npc, items = items } } end
+    local function take(items) return { "LivingMW_TakeItem", { source = self.object or self, target = npc, items = items } } end
+    local function lacking(items)
+        local missing = missingItems(items)
+        if missing then
+            showInHistory("(You don't have " .. itemDescription(missing, npc) .. ".)")
+        end
+        return missing ~= nil
+    end
+    if offered and requested then
+        -- A trade: both directions in one click.
+        local gets, pays = offered, requested
+        local getDesc, payDesc = itemDescription(gets, npc), itemDescription(pays, npc)
+        table.insert(buttons, deps.makeButton("Trade " .. payDesc .. " for " .. getDesc, function()
+            if lacking(pays) then return end
+            resolveItems("traded", { take(pays), give(gets) },
+                "The player agreed to the trade: they gave you %s.", payDesc .. " for " .. getDesc)
         end))
         table.insert(buttons, spacer)
         table.insert(buttons, deps.makeButton("Decline", function()
-            resolveItems("declined", nil, nil, "The player declined %s offered by you.", items)
+            resolveItems("declined the trade of", nil, "The player declined the trade: %s.", payDesc .. " for " .. getDesc)
+        end))
+    elseif offered then
+        local items = offered
+        local desc = itemDescription(items, npc)
+        table.insert(buttons, deps.makeButton("Accept " .. desc, function()
+            resolveItems("accepted", { give(items) }, "The player accepted %s from you.", desc)
+        end))
+        table.insert(buttons, spacer)
+        table.insert(buttons, deps.makeButton("Decline", function()
+            resolveItems("declined", nil, "The player declined %s offered by you.", desc)
         end))
     elseif requested then
         local items = requested
-        local desc = itemDescription(items)
+        local desc = itemDescription(items, npc)
         table.insert(buttons, deps.makeButton("Give " .. desc, function()
-            resolveItems("handed over", "LivingMW_TakeItem",
-                { source = self.object or self, target = sessionActor, items = items },
-                "The player handed over %s to you.", items)
+            if lacking(items) then return end
+            resolveItems("handed over", { take(items) }, "The player handed over %s to you.", desc)
         end))
         table.insert(buttons, spacer)
         table.insert(buttons, deps.makeButton("Refuse", function()
-            resolveItems("refused to give", nil, nil, "The player refused to give you %s.", items)
+            resolveItems("refused to give", nil, "The player refused to give you %s.", desc)
         end))
     end
     return {
@@ -394,7 +442,7 @@ sendToNpc = function(promptText)
             ipc.toJSON(ser.getNearbyEntities() or {})
         )
         lateRequest = nil
-        pending = { id = reqId, startedAt = core.getRealTime(), name = sessionName }
+        pending = { id = reqId, startedAt = core.getRealTime(), name = sessionName, actor = sessionActor }
         ipc.emit(payload, reqId)
     end)
     if not ok then
@@ -428,6 +476,17 @@ local function deliverReply(req, raw, allowOffers)
         return
     end
     deliver(req.name .. ": " .. reply, req.detached)
+    -- Follower system: the NPC agreed to follow, wait or go home. Applies to late replies too.
+    local action = deps.ipc.extractFollowerAction and deps.ipc.extractFollowerAction(raw)
+    if action and req.actor then
+        core.sendGlobalEvent("LMF_Command", { actor = req.actor, action = action,
+                                              max = deps.ipc.extractFollowerMax and deps.ipc.extractFollowerMax(raw) })
+    end
+    -- Meet-ups: the NPC agreed to meet the player somewhere later (or called it off).
+    local meetup = deps.ipc.extractMeetup and deps.ipc.extractMeetup(raw)
+    if meetup and req.actor then
+        core.sendGlobalEvent("LMM_Command", { actor = req.actor, spec = meetup })
+    end
     if allowOffers and not req.detached then
         offered = deps.filterItems(deps.ipc.extractOfferedItems(raw))
         requested = deps.filterItems(deps.ipc.extractRequestedItems(raw))

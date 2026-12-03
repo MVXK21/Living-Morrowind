@@ -1,2 +1,3 @@
 GLOBAL: scripts/living_morrowind/sent_global.lua
 PLAYER: scripts/living_morrowind/openmw_main.lua
+CUSTOM: scripts/living_morrowind/lm_follower.lua

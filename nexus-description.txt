@@ -9,16 +9,15 @@ Regular topics, Barter, Persuasion and Goodbye all keep working, so free convers
 
 Based on [url=https://www.nexusmods.com/morrowind/mods/60221]Sentient Morrowind[/url] by [b]BooskTheBold[/b], and published here with his permission.
 
-[size=5][b]What's new in 1.2.0[/b][/size]
+[size=5][b]What's new in 1.3.0[/b][/size]
 
 [list]
-[*][b]NPCs know their world, and only what they should.[/b] A new lore library of about 400 short entries, written from [url=https://en.uesp.net]UESP[/url], covers Morrowind's history, the Tribunal and the Daedra, the Great Houses and guilds, towns and regions, daily life, creatures, magic and the Dwemer. Each reply gets only the few entries that fit what you're talking about [i]and[/i] who you're talking to: their faction and rank, skills, class, race and home town decide what they know. Ask a farmer about the Dwemer and you'll hear the common tale; ask a Telvanni master and you'll get the scholar's version. NPCs outside their depth say so instead of reciting lore they couldn't know.
-[*][b]Every land has its own lore:[/b] Vvardenfell, Solstheim, mainland Morrowind (Tamriel Rebuilt), Skyrim (Skyrim: Home of the Nords) and Cyrodiil (Project Cyrodiil), right down to a short summary of each town for the people who live there.
-[*][b]A 3E 427 knowledge cutoff.[/b] NPCs know the world as it stands when you step off the boat, and never talk about later eras. The big events of the year (the Nerevarine, the Hortator, Dagoth Ur, the news from Mournhold, Raven Rock and the Bloodmoon) become public news only once your journal shows they've happened. Local rumours, like Fargoth's missing ring, stop once you've dealt with them.
-[*][b]NPCs know their own faction and rank.[/b] A Hlaalu Oathman or a Mages Guild Wizard now knows that's what they are.
-[*][b]Choose your AI model.[/b] Free Google Gemini is still the default. If you'd like a different or stronger model, Living Morrowind can now use [url=https://openrouter.ai]OpenRouter[/url] (paid, see below).
-[*][b]Dunmer slang stays with the Dunmer.[/b] Only Dark Elves call you sera, muthsera, n'wah, s'wit or outlander; Nords, Imperials and the rest use their own words.
-[*][b]Fixes:[/b] the landmass map no longer ends up empty when Mod Organizer's OpenMW Player saves its config without a plugin list, and saving the game no longer sends the AI a message too long for OpenMW's log, so your saves are now recorded reliably. NPCs also no longer repeat raw game placeholders like "%PCRace" from Tamriel Rebuilt dialogue, and Tamriel Data races appear by their proper names.
+[*][b]Followers.[/b] Ask an NPC in chat to travel with you. Whether they agree depends on how much they like you (disposition 50 or more by default) and on their duties: quest-givers, story-critical NPCs and NPCs with scripts of their own stay put, while guild members, trainers, guards, traders and townsfolk can come along. Ask them to wait, to come along again, or to go home. They walk away (indoors, out through a door) and return to their own place and routine once you can't see them. While they travel with you they can't die, they catch up after Recall or Intervention, and up to 3 can follow you at once.
+[*][b]Meeting up.[/b] Ask an NPC to meet you somewhere at a certain time ("Meet me at the Eight Plates tomorrow at noon") and they really go there: a town, a building in a town, a fort, cave, shrine or other named place, or "here". They wait about 3 game hours, stay a while once you arrive, and remember if you stood them up. You can even send a follower on ahead; they rejoin you when you arrive.
+[*][b]Giving and trading that works.[/b] NPCs now reliably ask for, accept, give and sell items and gold. Buttons appear above the chat box ([b]Give[/b], [b]Accept[/b], or [b]Trade[/b] for a two-way deal) and nothing changes hands until you click. NPCs give from their own pack, and you can only give what you carry.
+[*][b]NPCs know the date and time,[/b] so "tomorrow evening" or "at the eighth bell" mean something, and they know when it's night.
+[*][b]Safety nets for the AI.[/b] Some AI models agree to follow, meet or trade in words but leave out the instruction the game acts on. When that happens on a turn where it matters, Living Morrowind makes one small extra check and acts anyway.
+[*][b]Fixes:[/b] NPCs now see their real disposition toward you (it was never sent before), your gold is always included in what NPCs can see, item IDs from other mods (such as filled bottles) are read correctly, and the campaign summary has room to finish instead of being cut off.
 [/list]
 
 [size=5][b]Features[/b][/size]
@@ -28,7 +27,9 @@ Based on [url=https://www.nexusmods.com/morrowind/mods/60221]Sentient Morrowind[
 [*][b]NPCs who remember you.[/b] Each NPC keeps a memory of what you talked about and did together, saved per playthrough, plus a personality of their own that stays consistent.
 [*][b]Aware of what they can see.[/b] NPCs notice your race, class, equipment, bounty and the people and objects nearby, and react to what you have been up to. They only react to a weapon you have actually drawn, not one sheathed on your back.
 [*][b]Aware of where they are.[/b] Living Morrowind scans your load order and knows which land you're in, even indoors. On Vvardenfell, people complain about ash storms only when one is really blowing. Elsewhere they talk about their own land (see below).
-[*][b]Trading in conversation.[/b] NPCs can offer you items or ask for them. Accept or Decline, and Give or Refuse buttons, appear above the chat bar. Quest-critical items and artifacts are protected.
+[*][b]Trading in conversation.[/b] Offer something, ask for something, or haggle. When the NPC agrees, Give, Accept or Trade buttons appear above the chat bar, with Refuse or Decline beside them. Quest-critical items and artifacts are protected.
+[*][b]Followers.[/b] Ask an NPC to travel with you, to wait, or to go home. Followers can't die while they're with you and catch up if you teleport away.
+[*][b]Meeting up.[/b] Arrange to meet an NPC at any named place and time, and they'll be there.
 [*][b]Narrator and eavesdropping.[/b] Outside dialogue, look at an NPC or creature and press [b]K[/b] for the AI window. Press [b]K[/b] with nobody targeted to open the narrator, who can describe the scene or let you listen in on nearby conversations.
 [*][b]No hotkey accidents.[/b] Hotkeys from other mods, such as lockpick and torch keys, are blocked while the dialogue menu is open, and any stray change to your equipment is undone.
 [*][b]Lore that fits the speaker.[/b] A library of about 400 lore entries from UESP, filtered by each NPC's faction, rank, skills, class, race and town, with a knowledge cutoff of 3E 427 and news that follows your journal.
@@ -98,7 +99,7 @@ To go back to free Gemini, open the [b].env[/b] file in the mod folder and chang
 [*]In MO2, install the new zip and choose [b]Merge[/b] when asked, not Replace. Your NPC memories are stored inside the mod folder, and Merge keeps them. Your API key is remembered separately from the key file, so it survives the update too.
 [*]Start [b]Start Living Morrowind.py[/b] again, then launch the game. The first start after updating may take a little longer while it maps your load order.
 [/list]
-Existing saves carry on as before. NPCs you've already met keep their memories and personalities, and start drawing on the lore library straight away.
+Existing saves carry on as before. NPCs you've already met keep their memories and personalities.
 
 [size=5][b]Coming from Sentient Morrowind[/b][/size]
 
@@ -145,7 +146,7 @@ Also make sure there is only one copy of Living Morrowind in OpenMW's data folde
 [list]
 [*][b]AI use:[/b] NPC replies, narration and memory summaries are generated while you play by Google's Gemini models (or the OpenRouter model you choose), using your own API key. Living Morrowind's code was developed with the help of AI coding tools.
 [*][b]Privacy:[/b] what you type, plus details of your character, location, nearby NPCs and recent actions, is sent to Google to generate replies. Your key and NPC memories stay on your PC, in the mod folder.
-[*][b]Cost:[/b] Google's free tier has usage limits. If you enable billing in Google AI Studio, Google may charge you for use. Check Google's current pricing and terms.
+[*][b]Cost:[/b] most replies take one AI request; a turn about following, meeting or trading may take one small extra request. Google's free tier has usage limits. If you enable billing in Google AI Studio, Google may charge you for use. Check Google's current pricing and terms.
 [*][b]If you use OpenRouter:[/b] the same details go to OpenRouter and the company behind the model you pick, and you pay OpenRouter for every reply. Check the model's price and data policy on its OpenRouter page.
 [/list]
 
@@ -166,7 +167,7 @@ The source code is on [url=https://github.com/MVXK21/Living-Morrowind]GitHub[/ur
 [list]
 [*][b]BooskTheBold[/b], author of [url=https://www.nexusmods.com/morrowind/mods/60221]Sentient Morrowind[/url], the original mod this is built on: the AI daemon, OpenMW Lua scripts, dialogue UI, memory system and prompt design. Please endorse the original.
 [*]The lore library NPCs draw on is adapted from the [url=https://en.uesp.net]Unofficial Elder Scrolls Pages (UESP)[/url], written in our own words and licensed under [url=https://creativecommons.org/licenses/by-sa/2.5/]CC BY-SA 2.5[/url] (the lore folder only).
-[*][b]MVXK21[/b]: Living Morrowind's in-menu chat, location awareness, lore library, OpenRouter support, Mod Organizer 2 packaging and fixes.
+[*][b]MVXK21[/b]: Living Morrowind's in-menu chat, location awareness, lore library, followers, meet-ups, trading, OpenRouter support, Mod Organizer 2 packaging and fixes.
 [*]Lore for the mainland is written from UESP's Tamriel Rebuilt pages, and town details for Skyrim and Cyrodiil from the places those mods build.
 [*]Location awareness reads data from [url=https://www.tamriel-rebuilt.org/]Tamriel Rebuilt[/url], [url=https://www.project-tamriel.com/]Project Tamriel[/url]'s Project Cyrodiil and Skyrim: Home of the Nords, and Tomb of the Snow Prince when they're in your load order. No files from those mods are included.
 [/list]

@@ -19,6 +19,7 @@ The result is written next to landmass.py (the mod's root folder).
 import argparse
 import json
 import os
+import re
 import struct
 import sys
 from collections import Counter, defaultdict, deque
@@ -178,6 +179,10 @@ def main():
     return build(cfg, args.out, list_unmapped=args.list_unmapped)
 
 
+# "Journal TR_m7_Quest 10", "Journal, "Some Quest", 10" in dialogue result scripts.
+JOURNAL_CMD = re.compile(r'(?<![\w])journal[\s,]+(?:"([^"]+)"|([^\s,"]+))[\s,]+(-?\d+)', re.IGNORECASE)
+
+
 def cfg_signature(cfg):
     st = os.stat(cfg)
     return {"source_cfg": os.path.abspath(cfg), "source_cfg_mtime": st.st_mtime, "source_cfg_size": st.st_size}
@@ -206,6 +211,9 @@ def build(cfg, out_path, list_unmapped=False, log=print, content=None, content_s
     int_exits = defaultdict(list)  # interior -> [(gx, gy)]
     int_links = defaultdict(set)  # interior -> {interior}
     interiors = set()
+    first_stage = {}      # journal id -> first stage
+    quest_lines = []      # (actor, journal id, stage) from lines written for one NPC
+    current_dial = ("", None)
     parsed = 0
 
     for c in content:
@@ -225,6 +233,48 @@ def build(cfg, out_path, list_unmapped=False, log=print, content=None, content_s
                     if len(hdr) < 16:
                         break
                     size = struct.unpack_from("<I", hdr, 4)[0]
+                    if hdr[0:4] == b"DIAL":
+                        # Which dialogue the following INFO records belong to (type 4 = journal).
+                        body = f.read(size)
+                        p, dial_name, dial_type = 0, "", None
+                        while p + 8 <= len(body):
+                            st = body[p:p + 4]
+                            sz = struct.unpack_from("<I", body, p + 4)[0]
+                            if st == b"NAME":
+                                dial_name = cstr(body[p + 8:p + 8 + sz]).lower()
+                            elif st == b"DATA" and sz >= 1:
+                                dial_type = body[p + 8]
+                            p += 8 + sz
+                        current_dial = (dial_name, dial_type)
+                        continue
+                    if hdr[0:4] == b"INFO":
+                        # Quest-givers (follower system). Journal records give each quest's
+                        # first stage; a line written for one specific NPC (ONAM) whose result
+                        # script sets a quest to that first stage marks the NPC as its giver.
+                        # (Lines that only advance a quest are mere participants.)
+                        body = f.read(size)
+                        p, actor, result, stage, quest_name_entry = 0, None, None, None, False
+                        while p + 8 <= len(body):
+                            st = body[p:p + 4]
+                            sz = struct.unpack_from("<I", body, p + 4)[0]
+                            if st == b"ONAM":
+                                actor = cstr(body[p + 8:p + 8 + sz])
+                            elif st == b"BNAM":
+                                result = body[p + 8:p + 8 + sz]
+                            elif st == b"DATA" and sz >= 8:
+                                stage = struct.unpack_from("<i", body, p + 12)[0]
+                            elif st == b"QSTN":
+                                quest_name_entry = True
+                            p += 8 + sz
+                        if current_dial[1] == 4:
+                            if stage and stage > 0 and not quest_name_entry and current_dial[0]:
+                                q = current_dial[0]
+                                first_stage[q] = min(first_stage.get(q, stage), stage)
+                        elif actor and result and b"journal" in result.lower():
+                            for m in JOURNAL_CMD.finditer(result.decode("latin-1", "replace")):
+                                quest = (m.group(1) or m.group(2) or "").strip().lower()
+                                quest_lines.append((actor.lower(), quest, int(m.group(3))))
+                        continue
                     if hdr[0:4] != b"REGN":
                         f.seek(size, 1)
                         continue
@@ -359,6 +409,8 @@ def build(cfg, out_path, list_unmapped=False, log=print, content=None, content_s
         "interiors": dict(sorted(int_lm.items())),
         "settlements": dict(sorted(settlements.items())),
         "prefixes": dict(sorted(prefixes.items())),
+        "quest_rule": 2,   # quest_givers = NPCs whose own lines start a quest
+        "quest_givers": sorted({a for a, q, s in quest_lines if q in first_stage and s == first_stage[q]}),
     }
     tmp = args.out + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:

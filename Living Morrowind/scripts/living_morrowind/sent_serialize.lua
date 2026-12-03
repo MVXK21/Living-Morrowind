@@ -40,6 +40,11 @@ end
 function serialize.getNPCDisposition(actor)
     if not actor then return nil end
     local ok, disp = pcall(function()
+        -- OpenMW 0.51: the disposition the dialogue window shows, toward the player (self).
+        -- types.NPC.stats.disposition (used before Dec 2026) does not exist, so this was always nil.
+        if types.NPC.getDisposition then
+            return types.NPC.getDisposition(actor, self.object or self)
+        end
         if types.NPC.stats and types.NPC.stats.disposition then
             return types.NPC.stats.disposition(actor):current()
         end
@@ -359,6 +364,39 @@ function serialize.getClassSkills(classId)
     return majors, minors
 end
 
+-- Followers, as last reported by the global script (sent_followers.lua):
+-- { [actor.id] = "follow" | "wait" | "returning" }
+local followerStates, followerCount = {}, 0
+
+function serialize.setFollowerStates(data)
+    followerStates = (data and data.followers) or {}
+    followerCount = (data and data.count) or 0
+end
+
+function serialize.getFollowerState(actor)
+    if not actor then return nil end
+    return followerStates[actor.id]
+end
+
+function serialize.getFollowerCount() return followerCount end
+
+-- Meet-ups, as last reported by the global script (sent_meetups.lua):
+-- meetups[actor.id] = { phase, place, time, untilTime }; outcomes[actor.id] = { status, place, time }
+local meetupStates, meetupOutcomes = {}, {}
+
+function serialize.setMeetupStates(data)
+    meetupStates = (data and data.meetups) or {}
+    meetupOutcomes = (data and data.outcomes) or {}
+end
+
+function serialize.getMeetup(actor)
+    return actor and meetupStates[actor.id] or nil
+end
+
+function serialize.getMeetupOutcome(actor)
+    return actor and meetupOutcomes[actor.id] or nil
+end
+
 -- The player's journal: { quest_id = stage } for every started quest.
 function serialize.getQuestStages()
     local stages = {}
@@ -398,9 +436,17 @@ function serialize.serializeNPC(actor)
         skills            = serialize.getActorSkills(actor),
         major_skills      = majors,
         minor_skills      = minors,
+        follower_state    = serialize.getFollowerState(actor),
+        meetup            = serialize.getMeetup(actor),
+        meetup_outcome    = serialize.getMeetupOutcome(actor),
+        -- For the follower system: the daemon decides who has duties that keep them here.
+        mwscript          = (rec.mwscript and rec.mwscript ~= "") and rec.mwscript or nil,
+        offers_training   = (rec.servicesOffered and rec.servicesOffered.Training) and true or nil,
+        is_essential      = rec.isEssential and true or nil,
         powers            = #powers > 0 and powers or nil,
         passive_abilities = #passives > 0 and passives or nil,
         inventory         = inv,
+        gold              = serialize.goldOf(actor),
     }
 end
 
@@ -510,11 +556,24 @@ function serialize.getAllInventoryItems()
     return serialize.getActorInventory(self)
 end
 
+-- Gold carried (gold_001 is the only gold stack in OpenMW inventories).
+function serialize.goldOf(actor)
+    local n = 0
+    pcall(function() n = types.Actor.inventory(actor):countOf("gold_001") end)
+    return n
+end
+
+-- Gold first, then up to 60 entries: with a cap of 25 in engine order, the player's gold
+-- was often left out, so NPCs never asked for it (the user's game, Dec 3, 2026).
 function serialize.getPlayerInventory()
     local fullList = serialize.getAllInventoryItems()
     local capped = {}
-    for i = 1, math.min(#fullList, 25) do
-        table.insert(capped, fullList[i])
+    for _, it in ipairs(fullList) do
+        if tostring(it.id):lower() == "gold_001" then table.insert(capped, it) end
+    end
+    for _, it in ipairs(fullList) do
+        if #capped >= 60 then break end
+        if tostring(it.id):lower() ~= "gold_001" then table.insert(capped, it) end
     end
     return capped
 end
@@ -727,8 +786,11 @@ function serialize.getPlayerDataFull()
         known_spells      = spells,
         factions          = serialize.getFactionData(self),
         quests            = serialize.getQuestStages(),
+        follower_count    = followerCount,
+        game_time         = core.getGameTime(),
         equipped_gear     = serialize.getPlayerEquipment(),
-        inventory         = serialize.getPlayerInventory()
+        inventory         = serialize.getPlayerInventory(),
+        gold              = serialize.goldOf(self)
     }
 end
 

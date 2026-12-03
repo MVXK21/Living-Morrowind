@@ -172,31 +172,39 @@ def is_protected_quest_item(item_id):
         return True
     return False
 
+def norm_item_id(item_id):
+    """Record IDs are case-insensitive, except OpenMW's 'Generated:0x...' prefix for
+    records made at runtime (filled bottles, enchanted or brewed items)."""
+    item_id = str(item_id or "").strip().strip("'\"").lower()
+    if item_id.startswith("generated:"):
+        return "Generated:" + item_id[len("generated:"):]
+    return item_id
+
 @addon_manager.register_tag_processor
 def process_give_item_tag(world_id, reply_text, npc_name):
     offered_items = []
-    matches = re.findall(r'\[GIVE_ITEM:\s*([\w_]+)(?:,\s*(\d+))?\]', reply_text, re.IGNORECASE)
+    matches = re.findall(r'\[\s*GIVE_ITEM\s*:\s*([^,\]]+?)\s*(?:,\s*(\d+)\s*)?\]', reply_text, re.IGNORECASE)
     if matches:
         for item_id, count_str in matches:
             if is_protected_quest_item(item_id):
                 print(f"[AI CORE SECURITY] Blocked attempt by {npc_name} to give protected quest item/artifact: {item_id}")
                 continue
             count = int(count_str) if count_str else 1
-            offered_items.append({"id": item_id.lower(), "count": count})
+            offered_items.append({"id": norm_item_id(item_id), "count": count})
         reply_text = re.sub(r'\[\s*GIVE_ITEM\s*:\s*[^\]]+\]', '', reply_text, flags=re.IGNORECASE).strip()
     return reply_text, [], offered_items
 
 @addon_manager.register_tag_processor
 def process_request_item_tag(world_id, reply_text, npc_name):
     requested_items = []
-    matches = re.findall(r'\[REQUEST_ITEM:\s*([\w_]+)(?:,\s*(\d+))?\]', reply_text, re.IGNORECASE)
+    matches = re.findall(r'\[\s*REQUEST_ITEM\s*:\s*([^,\]]+?)\s*(?:,\s*(\d+)\s*)?\]', reply_text, re.IGNORECASE)
     if matches:
         for item_id, count_str in matches:
             if is_protected_quest_item(item_id):
                 print(f"[AI CORE SECURITY] Blocked attempt by {npc_name} to request protected quest item/artifact: {item_id}")
                 continue
             count = int(count_str) if count_str else 1
-            requested_items.append({"id": item_id.lower(), "count": count})
+            requested_items.append({"id": norm_item_id(item_id), "count": count})
         reply_text = re.sub(r'\[\s*REQUEST_ITEM\s*:\s*[^\]]+\]', '', reply_text, flags=re.IGNORECASE).strip()
     return reply_text, [], requested_items
 

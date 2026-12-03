@@ -10,6 +10,8 @@ import chat_layout
 import prompt_generator
 import landmass
 import lore
+import meetups
+import trade
 import addon_manager
 import socket
 import re
@@ -1049,6 +1051,214 @@ def lore_lines_for(world_id, profile, talk, speaker=""):
         print(f"[LORE ERROR] Could not build lore for {speaker or 'speaker'}: {e}")
         return ["### What You Know", lore.CUTOFF_LINE, ""]
 
+# ── Follower system (Lua side: sent_followers.lua, lm_follower.lua) ──────────
+
+_FOLLOW_TAG = re.compile(r"\[\s*(FOLLOW|WAIT|DISMISS)\s*\]", re.IGNORECASE)
+
+def follower_settings():
+    """(disposition needed to recruit, most followers at once), from .env."""
+    def num(name, default, low, high):
+        try:
+            return max(low, min(high, int(float(paths.read_env_value(name) or default))))
+        except (TypeError, ValueError):
+            return default
+    return num("FOLLOWER_DISPOSITION", 50, 0, 100), num("FOLLOWER_MAX", 3, 1, 10)
+
+def meetup_wait_hours():
+    """How many game hours an NPC waits at a meeting place (MEETUP_WAIT_HOURS in .env)."""
+    try:
+        return max(1, min(24, int(float(paths.read_env_value("MEETUP_WAIT_HOURS") or meetups.WAIT_HOURS_DEFAULT))))
+    except (TypeError, ValueError):
+        return meetups.WAIT_HOURS_DEFAULT
+
+def find_untagged_meeting(api_key, model_name, npc_mem, npc_name, reply, game_time):
+    """The player talked about meeting and the NPC may agree, but the reply has no [MEET] tag:
+    ask the model, in a small separate call, whether the NPC agreed and to what (meetups.py)."""
+    try:
+        recent = [m for m in npc_mem.get("short_term", []) if isinstance(m, dict)][-5:]
+        exchange = [("Player" if m.get("role") == "user" else npc_name, m.get("text", "")) for m in recent]
+        exchange.append((npc_name, reply))
+        answer = call_gemini_single_prompt(api_key, model_name,
+                                           meetups.extraction_prompt(exchange, npc_name, game_time),
+                                           max_tokens=60, system_instruction=meetups.EXTRACT_SYSTEM, interactive=True)
+        found = meetups.parse_extraction(answer)
+        print(f"[LIVINGMW_MEET] No tag from {npc_name}; agreement check says: {str(answer or '').strip()[:120]!r}")
+        return found
+    except Exception as e:
+        print(f"[LIVINGMW_MEET] Agreement check failed: {e}")
+        return None
+
+# The chat bar's own follow-ups after a button click ("The player handed over 100 Gold to you.").
+# The safety nets must not read these as new offers: on Dec 3 one asked for the same 100 gold again.
+_GAME_FOLLOWUP = re.compile(r"^The player (accepted|declined|handed over|refused|agreed to the trade)\b")
+
+def is_game_followup(prompt):
+    return bool(_GAME_FOLLOWUP.match(str(prompt or "").strip()))
+
+# Player lines that may ask a companion (or a would-be one) to follow, wait or leave.
+_FOLLOW_INTENT = re.compile(
+    r"\b(go home|head home|head back|go back|home now|part ways|dismiss|you can go|you may go|you can leave|"
+    r"free to go|you're free|we're done|that's all|leave now|go on home|see you (later|around|soon)|farewell|"
+    r"wait (here|for me|there)|stay (here|put|behind)|hold (here|on here)|follow me|come with me|come along|"
+    r"join me|travel with me|tag along|with me|let's go|lets go|you're with me)\b", re.IGNORECASE)
+
+FOLLOW_EXTRACT_SYSTEM = ("You read a short exchange from a role-playing game and report, in one word, what the "
+                         "character agreed to do. You never role-play.")
+
+def find_untagged_follower_action(api_key, model_name, npc_mem, npc_name, reply, allowed):
+    """The player asked a companion to follow, wait or leave and the reply has no tag: ask the model,
+    in a small separate call, which of the allowed actions the NPC agreed to (Dec 3: 'Dro'Zajirr will
+    take his leave' with no [DISMISS], so he kept following)."""
+    try:
+        meaning = {"follow": "FOLLOW = go along with the player now",
+                   "wait": "WAIT = stay here and wait for the player",
+                   "dismiss": "DISMISS = part ways with the player and go home"}
+        options = [meaning[a] for a in ("follow", "wait", "dismiss") if a in allowed]
+        recent = [m for m in npc_mem.get("short_term", []) if isinstance(m, dict)][-4:]
+        talk = "\n".join(f"{'Player' if m.get('role') == 'user' else npc_name}: {m.get('text', '')}" for m in recent)
+        question = (f"The exchange:\n{talk}\n{npc_name}: {reply}\n\n"
+                    f"In {npc_name}'s LAST reply, did {npc_name} agree to one of these, right now?\n- "
+                    + "\n- ".join(options)
+                    + "\nAnswer with exactly one word: " + ", ".join(o.split(" ")[0] for o in options) + " or NONE.")
+        answer = call_gemini_single_prompt(api_key, model_name, question, max_tokens=10,
+                                           system_instruction=FOLLOW_EXTRACT_SYSTEM, interactive=True)
+        word = (re.findall(r"\b(FOLLOW|WAIT|DISMISS|NONE)\b", str(answer or "").upper()) or ["NONE"])[0].lower()
+        print(f"[LIVINGMW_FOLLOW] No tag from {npc_name}; companion check says: {str(answer or '').strip()[:40]!r}")
+        return word if word in allowed else None
+    except Exception as e:
+        print(f"[LIVINGMW_FOLLOW] Companion check failed: {e}")
+        return None
+
+def find_untagged_trade(api_key, model_name, npc_mem, npc_name, reply, player_line, player, target):
+    """The player's words were about giving or trading and the reply has no item tags: ask the
+    model, in a small separate call, whether anything changes hands now (trade.py). Returns tag
+    text for the addon, or ''."""
+    try:
+        recent = [m for m in npc_mem.get("short_term", []) if isinstance(m, dict)][-5:]
+        exchange = [("Player" if m.get("role") == "user" else npc_name, m.get("text", "")) for m in recent]
+        exchange.append((npc_name, reply))
+        answer = call_gemini_single_prompt(api_key, model_name,
+                                           trade.extraction_prompt(exchange, npc_name, player, target, player_line),
+                                           max_tokens=80, system_instruction=trade.EXTRACT_SYSTEM, interactive=True)
+        tags = trade.parse_extraction(answer)
+        print(f"[LIVINGMW_TRADE] No item tags from {npc_name}; hand-over check says: {str(answer or '').strip()[:160]!r}")
+        return tags
+    except Exception as e:
+        print(f"[LIVINGMW_TRADE] Hand-over check failed: {e}")
+        return ""
+
+def load_player_from_env(world_id):
+    """The player's data from the last request (environment.json), or {}."""
+    try:
+        with open(os.path.join(get_world_dir(world_id), "environment.json"), "r", encoding="utf-8") as f:
+            player = json.load(f).get("player")
+            return player if isinstance(player, dict) else {}
+    except Exception:
+        return {}
+
+def game_time_of(player):
+    try:
+        return float(player.get("game_time"))
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+# Scripts many ordinary NPCs share, which say nothing about duties: Tamriel Data's
+# T_ScNpc_* (on 99% of Tamriel Rebuilt NPCs, including every guild member) and
+# vanilla nolore / Sound_Flies. Slave scripts still count as duties.
+_GENERIC_NPC_SCRIPT = re.compile(r"^(t_scnpc_\w*|nolore|sound_flies)$", re.IGNORECASE)
+
+def quest_givers():
+    """Record ids of NPCs with their own journal-updating dialogue, from the map
+    the daemon builds from the load order (tools/build_landmass_map.py)."""
+    data = landmass.load_map() or {}
+    if "_quest_giver_set" not in data:
+        data["_quest_giver_set"] = set(data.get("quest_givers") or [])
+    return data["_quest_giver_set"]
+
+def follower_duty_reason(t):
+    """Why this NPC can't leave, or None. Quest-givers, story-essential NPCs and NPCs with
+    a script of their own stay put; shared generic scripts don't count. Trainers may come
+    along (the user's call, Dec 2026: losing a trainer for a while breaks nothing)."""
+    rid = str(t.get("id") or "").lower()
+    if t.get("is_essential") or (rid and rid in quest_givers()):
+        return "you have important business here that you cannot leave"
+    script = str(t.get("mwscript") or "")
+    if script and ("slave" in script.lower() or not _GENERIC_NPC_SCRIPT.match(script)):
+        return "you have duties here that you cannot leave"
+    return None
+
+def leave_block_reason(t, threshold):
+    """Why this NPC won't go anywhere with the player (follow or meet), or None."""
+    duty = follower_duty_reason(t)
+    if duty:
+        return duty
+    disposition = t.get("disposition")
+    if disposition is None or disposition < threshold:
+        return "you don't know or trust the player well enough"
+    return None
+
+def follower_rules(world_id, target_stats):
+    """Prompt lines about travelling with the player, and the follower actions this
+    NPC may take this turn. The daemon decides; the AI only words it in character."""
+    t = target_stats if isinstance(target_stats, dict) else {}
+    if not t:
+        return [], set()
+    threshold, max_followers = follower_settings()
+    try:
+        count = int(load_player_from_env(world_id).get("follower_count") or 0)
+    except (TypeError, ValueError):
+        count = 0
+    state = t.get("follower_state")
+    lines = ["### Travelling With The Player"]
+    if state == "follow":
+        lines += ["- You are travelling with the player as their companion.",
+                  "- If they ask you to wait or stay somewhere, agree and add the tag [WAIT] to your reply.",
+                  "- If they release you, send you home or part ways with you, agree and add [DISMISS]."]
+        allowed = {"wait", "dismiss"}
+    elif state == "wait":
+        lines += ["- You are travelling with the player, but they asked you to wait here for them.",
+                  "- If they ask you to come along again, agree and add the tag [FOLLOW] to your reply.",
+                  "- If they release you, send you home or part ways with you, agree and add [DISMISS]."]
+        allowed = {"follow", "dismiss"}
+    elif state == "returning":
+        lines += ["- You have parted ways with the player and are on your way home."]
+        allowed = set()
+    else:
+        reason = leave_block_reason(t, threshold)
+        if reason and not follower_duty_reason(t):
+            reason += " to travel with them"
+        if reason:
+            pass
+        elif count >= max_followers:
+            reason = "the player already travels with as many companions as you would care to join"
+        else:
+            reason = None
+        if reason:
+            lines.append(f"- If the player asks you to travel with them, follow them or join them, refuse in character: {reason}. Never add [FOLLOW].")
+            allowed = set()
+        else:
+            lines.append("- You like and trust the player enough to travel with them, and nothing keeps you here. If they ask you "
+                         "to travel with them, follow them or join them, agree in your own words and add the tag [FOLLOW] to "
+                         "your reply. Do not invent duties or a post as an excuse to refuse.")
+            allowed = {"follow"}
+    lines += ["- These tags are instructions to the game: never mention them or explain them in words.", ""]
+    return lines, allowed
+
+def take_follower_tag(reply, allowed):
+    """Remove follower tags from the reply; return (reply, action or None).
+    A tag the NPC was not allowed to use this turn is dropped."""
+    if not reply:
+        return reply, None
+    found = [m.group(1).lower() for m in _FOLLOW_TAG.finditer(reply)]
+    if not found:
+        return reply, None
+    reply = re.sub(r"\s{2,}", " ", _FOLLOW_TAG.sub("", reply)).strip()
+    action = found[-1]
+    if action not in (allowed or set()):
+        print(f"[LIVINGMW_FOLLOW] Ignored [{action.upper()}]: not allowed for this NPC right now.")
+        return reply, None
+    return reply, action
+
 _DUNMER_ADDRESS = re.compile(r"(?<![\w'])(muthsera|sera)(?![\w'])", re.IGNORECASE)
 
 def strip_dunmer_address(text):
@@ -1532,7 +1742,7 @@ def handle_action_compression(api_key, model_name, world_id, act, custom_sys_pro
         )
         prompt_generator.write_prompt_logic_info(world_id, "Unified Action Compression & DM Update", None, prompt)
         
-        raw_reply = call_gemini_single_prompt(api_key, model_name, prompt, max_tokens=750, system_instruction="You are the master DM engine and campaign record-keeper for Morrowind. Output only a valid raw JSON object.", response_mime_type="application/json")
+        raw_reply = call_gemini_single_prompt(api_key, model_name, prompt, max_tokens=1600, system_instruction="You are the master DM engine and campaign record-keeper for Morrowind. Output only a valid raw JSON object.", response_mime_type="application/json")
         if raw_reply:
             u_data = extract_json_from_text(raw_reply)
             if u_data and isinstance(u_data, dict):
@@ -2402,6 +2612,9 @@ def _process_request_impl(api_key, model_name, payload):
     sys_prompt_str = prompt_generator.build_npc_prompt(npc_id, npc_name, entity_type, dm_prompt, display_name, pers_summary, pers_goals, custom_sys_prompt, env_context, npc_mem, action_log, quest_log, configs, location=loc_info)
     
     sys_prompt_lines = [sys_prompt_str]
+    env_player = load_player_from_env(world_id)
+    game_time = game_time_of(env_player)
+    sys_prompt_lines.extend(meetups.now_line(game_time))
     global_rag = retrieve_relevant_narrative(prompt, narrator_mem.get("permanent_entries", []))
     if global_rag:
         sys_prompt_lines.append("### Relevant Global Knowledge")
@@ -2420,6 +2633,11 @@ def _process_request_impl(api_key, model_name, payload):
     # Scoped lore: what this NPC would know about what's being talked about.
     # Match on the player's line plus the NPC's last reply, so follow-ups stay on topic.
     non_dunmer_speaker = False
+    follow_allowed = set()
+    meet_allowed = set()
+    target_stats = None
+    # The town the player is in ("Balmora, Eight Plates" -> "Balmora"), for naming places.
+    context_town = ((loc_info or {}).get("settlement") or "").split(",")[0].strip()
     if entity_type != "Creature":
         speaker_mem = narrator_mem if is_narrator else npc_mem
         last_reply = next((m.get("text", "") for m in reversed(speaker_mem.get("short_term", []))
@@ -2432,6 +2650,16 @@ def _process_request_impl(api_key, model_name, payload):
         sys_prompt_lines.extend(lore_lines_for(world_id, profile, f"{prompt} {last_reply}", speaker=npc_name))
         rule = speech_rule_lines(target_stats)
         sys_prompt_lines.extend(rule)
+        if not is_narrator:
+            follow_lines, follow_allowed = follower_rules(world_id, target_stats)
+            sys_prompt_lines.extend(follow_lines)
+            meet_lines, meet_allowed = meetups.rules(
+                target_stats, game_time, prompt, context_town,
+                leave_block_reason(target_stats or {}, follower_settings()[0]), meetup_wait_hours())
+            sys_prompt_lines.extend(meet_lines)
+            sys_prompt_lines.extend(trade.rules(prompt, env_player, target_stats))
+            if "leave" in meet_allowed:
+                follow_allowed = set(follow_allowed) | {"dismiss"}
         if rule:
             # The model copies its own earlier lines, so a non-Dunmer who said "sera" before
             # keeps saying it despite the rule (Lasskr, Nov 29): clean their past replies too.
@@ -2485,10 +2713,33 @@ def _process_request_impl(api_key, model_name, payload):
         lua_cmds = []
         requested_items = []
         offered_items = []
+        reply, meet_found = meetups.take_tags(reply)
+        reply, follower_action = take_follower_tag(reply, follow_allowed)
+        if (not follower_action and reply and follow_allowed and not is_game_followup(prompt)
+                and _FOLLOW_INTENT.search(prompt or "")):
+            follower_action = find_untagged_follower_action(api_key, model_name, npc_mem, npc_name, reply, follow_allowed)
+        if not meet_found and reply and "meet" in meet_allowed and meetups.mentions_meeting(prompt):
+            meet_found = find_untagged_meeting(api_key, model_name, npc_mem, npc_name, reply, game_time)
+        meetup_spec, meet_note = meetups.plan(meet_found, meet_allowed, game_time, context_town, meetup_wait_hours())
+        if meet_found and not meetup_spec:
+            print(f"[LIVINGMW_MEET] Ignored {meet_found}: {meet_note}.")
+            if meet_found[0] == "meet" and "meet" in meet_allowed:
+                # The NPC said yes but the place or time can't be used: tell the player.
+                meetup_spec = "fail|" + re.sub(r'["\\|;\r\n]', "", str(meet_found[1] or "that place"))
+        elif meetup_spec:
+            print(f"[LIVINGMW_MEET] {npc_name}: {meetup_spec}")
+        if follower_action == "dismiss" and "leave" in meet_allowed:
+            follower_action, meetup_spec, meet_note = None, "leave", "leave"
         if not reply:
             reply = "..."
         else:
             reply, lua_cmds, requested_items, offered_items = addon_manager.process_npc_tags(world_id, reply, npc_name)
+            if (not requested_items and not offered_items and entity_type != "Creature"
+                    and isinstance(target_stats, dict) and trade.mentions_trade(prompt)
+                    and not is_game_followup(prompt)):
+                tags = find_untagged_trade(api_key, model_name, npc_mem, npc_name, reply, prompt, env_player, target_stats)
+                if tags:
+                    _, _, requested_items, offered_items = addon_manager.process_npc_tags(world_id, tags, npc_name)
             reply = re.sub(r'\[\s*(?:GIVE|REQUEST)_ITEM\s*:\s*[^\]]+\]', '', reply, flags=re.IGNORECASE).strip()
             
         npc_mem["short_term"].append({"role": "model", "text": reply})
@@ -2498,11 +2749,28 @@ def _process_request_impl(api_key, model_name, payload):
         p_name, _, _, _, _ = load_player_status_from_env_json(world_id)
         action_text = f"{p_name} spoke with {npc_name}, who said: \"{reply}\""
         action_log["short_term"].append(action_text)
+        if follower_action:
+            action_log["short_term"].append({
+                "follow": f"{npc_name} agreed to travel with {p_name}.",
+                "wait": f"{npc_name} agreed to wait for {p_name}.",
+                "dismiss": f"{npc_name} parted ways with {p_name} and headed home.",
+            }[follower_action])
+        if meetup_spec and meetup_spec.startswith("meet|"):
+            action_log["short_term"].append(f"{npc_name} agreed to meet {p_name} at {meet_note}.")
+        elif meetup_spec == "cancel":
+            action_log["short_term"].append(f"{npc_name} and {p_name} called off their meeting.")
+        elif meetup_spec == "leave":
+            action_log["short_term"].append(f"{npc_name} parted ways with {p_name} after their meeting and headed home.")
         handle_action_compression(api_key, model_name, world_id, action_log, custom_sys_prompt)
         save_action_log(world_id, action_log)
         
         display_name = get_clean_name_for_display(world_id, npc_id, npc_name)
         res_dict = {"reply": reply, "display_name": display_name, "commands": lua_cmds}
+        if follower_action:
+            res_dict["follower_action"] = follower_action
+            res_dict["follower_max"] = follower_settings()[1]
+        if meetup_spec:
+            res_dict["meetup"] = meetup_spec
         if requested_items:
             res_dict["requested_items"] = requested_items
             res_dict["requested_item"] = requested_items[0]

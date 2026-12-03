@@ -2,7 +2,16 @@
 
 AI-driven NPCs, creatures and narrator for **OpenMW**, packaged as a drop-in **Mod Organizer 2** mod.
 
-Talk to anyone in the world in your own words, right inside the normal dialogue menu. NPCs remember you, react to your gear, bounty, deeds and surroundings, trade and hand over items, and an evolving narrator chronicles your journey.
+Talk to anyone in the world in your own words, right inside the normal dialogue menu. NPCs remember you, react to your gear, bounty, deeds and surroundings, trade and hand over items, travel with you and meet you where you ask, and an evolving narrator chronicles your journey.
+
+## What's new in 1.3.0
+
+- **Followers:** ask an NPC in chat to travel with you. Whether they agree depends on their disposition toward you (50 or more by default) and their duties: quest-givers, story-critical NPCs and NPCs with scripts of their own stay put, while guild members, trainers, guards, traders and townsfolk can come along. Ask them to wait, to come along again, or to go home: they walk away (indoors, out through a door) and return to their own place and routine once you can't see them. While they travel with you they can't die, they catch up after Recall or Intervention, and up to 3 can follow you at once.
+- **Meeting up:** ask an NPC to meet you somewhere at a certain time ("Meet me at the Eight Plates tomorrow at noon") and they really go there: a town, a building in a town, a fort, cave, shrine or other named place, or "here". They wait about 3 game hours, stay a while once you arrive, and remember if you stood them up. You can send a follower on ahead; they rejoin you when you arrive.
+- **Giving and trading that works:** NPCs now reliably ask for, accept, give and sell items and gold. Buttons appear above the chat box (Give, Accept, or Trade for a two-way deal) and nothing changes hands until you click. NPCs give from their own pack, and you can only give what you carry.
+- **NPCs know the date and time,** so "tomorrow evening" or "at the eighth bell" mean something, and they know when it's night.
+- **Tag safety nets:** some AI models agree to follow, meet or trade in words but leave out the instruction the game acts on. When that happens on a turn where it matters, Living Morrowind makes one small extra check and acts anyway.
+- **Fixes:** NPCs now see their real disposition toward you (it was never sent before), your gold is always included in what NPCs can see, item IDs from other mods (such as filled bottles) are read correctly, and the campaign summary has room to finish instead of being cut off.
 
 ## What's new in 1.2.0
 
@@ -90,6 +99,34 @@ The `.bat` launcher is Windows-only. Install the mod as above, copy `env_templat
 
 **Coming from Sentient Morrowind?** Copy `scripts/sentient_morrowind/worlds/` from the old mod into `scripts/living_morrowind/worlds/` and your saves keep their NPC memories.
 
+## Giving and trading
+
+Offer something, ask for something, or haggle in chat ("Here, have a drink", "I'll buy that dagger for 20 drakes"). When the NPC agrees, buttons appear above the chat box: **Give**, **Accept**, or **Trade** (both ways at once), with Refuse/Decline. Nothing changes hands until you click. NPCs give from their own pack (a reward they don't carry is created); you can only give what you carry; quest items and artifacts are protected.
+
+How it works: the AI adds `[GIVE_ITEM: id, count]` and/or `[REQUEST_ITEM: id, count]`; `trade.py` gives every NPC a short rule section and, when the player's words are about giving or trading, a reminder listing the matching item IDs from both inventories.
+
+## Followers
+
+Ask an NPC in chat to travel with you. They agree only if it suits them and their disposition toward you is at least 50 (`FOLLOWER_DISPOSITION` in `.env`); quest-givers (found from the load order's own dialogue: lines for that NPC that update the journal), essential NPCs and NPCs with scripts of their own (other mods' companions) always stay put. Tamriel Rebuilt's shared `T_ScNpc_*` scripts and vanilla `nolore` don't count, so ordinary guild members, trainers and townsfolk can join. At most 3 follow you at once (`FOLLOWER_MAX`).
+
+- Ask a follower to **wait** and they stay; ask them to come along and they follow again.
+- Tell them to **go home** and they walk away, then return to their own place and routine once you can't see them.
+- While following they can't die: a huge health pool, killing blows softened, health topped up. OpenMW Lua can't set the record's essential flag on an existing NPC, so this is a stand-in; lava, long falls or drowning could still rarely kill one.
+- Followers left behind (Recall, Intervention, or an NPC-schedule mod moving them) catch up after a few seconds.
+
+How it works: the daemon decides whether the NPC may agree (disposition, duties, party size) and tells the AI; the AI's `[FOLLOW]`, `[WAIT]` or `[DISMISS]` tag is checked again before the game acts on it. In the game, `sent_followers.lua` (global) attaches `lm_follower.lua` to the NPC, which follows, waits or walks away, and restores the NPC's original AI packages and health before they're sent home.
+
+## Meeting up
+
+Ask an NPC in chat to meet you somewhere at a certain time ("Meet me at the Eight Plates tomorrow at noon"). The same NPCs who would follow you agree (disposition and duties as above). At the time, they really go there and wait about 3 game hours (`MEETUP_WAIT_HOURS` in `.env`).
+
+- **Places:** any named place in the load order. A town: they wait in its centre. A building in a town: just inside its entrance. A fort, cave, shrine or other named site: outside its entrance. "Here": the spot where you stood when you asked.
+- NPC prompts now include the in-game date and time, so "tomorrow evening" or "at noon" works. A message confirms where and when.
+- If you're with them when it's time to go, they walk off out of sight first; if you're already waiting at the place, they arrive out of sight and walk up.
+- Once you arrive they stay at least 2 more hours; ask them along and they become a follower, say goodbye and they go home. Don't show up and they go home and remember being stood up. Ask them to change or call off the meeting at any time.
+
+How it works: the AI agrees with `[MEET: place | day | hour]` (or `[CANCEL_MEET]`); the daemon (`meetups.py`) checks that the NPC may agree, finds the place in the landmass map, and turns day and hour into a game time. In the game, `sent_meetups.lua` (global) keeps the appointments, finds the exact spot from the cell's doors and path grid, and moves the NPC; `lm_follower.lua` makes them walk off, wait at the spot, and restores them afterwards.
+
 ## Optional: other models through OpenRouter (paid)
 
 Free Google Gemini is the default. To use a different model, create a key at [OpenRouter](https://openrouter.ai/keys) and pick a model ID at [openrouter.ai/models](https://openrouter.ai/models). OpenRouter is paid per reply at the chosen model's price.
@@ -131,7 +168,7 @@ See [`Living Morrowind/README.txt`](Living%20Morrowind/README.txt) for customiza
 ## Building a release
 
 ```
-python build_release.py 1.2.0
+python build_release.py 1.3.0
 ```
 
 ## Credits

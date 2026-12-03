@@ -104,6 +104,61 @@ CUSTOMIZING
   addons/                               drop-in Python addons
 
 --------------------------------------------------------------------------------
+GIVING AND TRADING
+--------------------------------------------------------------------------------
+  Offer an NPC something, ask for something, or haggle in chat ("Here, have a
+  drink", "I'll buy that dagger for 20 drakes"). When the NPC agrees, buttons
+  appear above the chat box: Give, Accept, or Trade (both ways at once), with
+  Refuse or Decline beside them. Nothing changes hands until you click.
+
+  - NPCs give from their own pack; you can only give what you carry.
+  - Quest items and artifacts can't be taken from you this way.
+
+--------------------------------------------------------------------------------
+FOLLOWERS
+--------------------------------------------------------------------------------
+  Ask an NPC in chat to travel with you ("Will you come with me?"). Whether
+  they agree depends on who they are and how much they like you: their
+  disposition toward you must be at least 50 (FOLLOWER_DISPOSITION in .env).
+  Quest-givers, story-critical NPCs and NPCs with scripts of their own (such
+  as other mods' companions) always stay put; ordinary guild members,
+  trainers, guards, traders and townsfolk can come along. At most 3 can follow
+  you at once (FOLLOWER_MAX).
+
+  - Ask a follower to wait and they stay where they are; ask them to come
+    along again and they follow.
+  - Tell them to go home and they walk away, then return to their own place
+    and routine once you can no longer see them.
+  - While they travel with you they cannot die: they get an enormous amount
+    of health and blows that would kill them are softened. This is a stand-in
+    for the game's "essential" flag, which mods cannot switch on, so lava,
+    long falls or drowning might still, rarely, kill one.
+  - If you leave a follower behind (Recall, Intervention), they catch up with
+    you after a few seconds.
+
+--------------------------------------------------------------------------------
+MEETING UP
+--------------------------------------------------------------------------------
+  Ask an NPC in chat to meet you somewhere at a certain time ("Meet me at the
+  Eight Plates tomorrow at noon"). The same NPCs who would follow you will
+  agree. When the time comes they really go there and wait for you, about 3
+  game hours (MEETUP_WAIT_HOURS in .env).
+
+  - The place can be any named place: a town (they wait in its centre), a
+    building in a town (just inside the entrance), a fort, cave, shrine or
+    other named site (outside its entrance), or "here" (the spot where you
+    are standing when you ask).
+  - NPCs now know the date and time, so "tomorrow evening" or "at noon"
+    works. A message confirms where and when they will be.
+  - If you are with them when it's time to go, they walk off first. If you
+    are already at the meeting place, they arrive out of sight and walk up.
+  - Once you arrive they stay at least 2 more hours. Ask them to come along
+    and they become a follower; say goodbye and they head home.
+  - Don't show up and they go home, and they remember that you stood them up.
+  - Change the time or place, or call it off, by asking them.
+  - While away from home for a meeting they are protected like followers.
+
+--------------------------------------------------------------------------------
 OPTIONAL: OTHER AI MODELS THROUGH OPENROUTER (PAID)
 --------------------------------------------------------------------------------
   Living Morrowind uses free Google Gemini by default. If you want a different

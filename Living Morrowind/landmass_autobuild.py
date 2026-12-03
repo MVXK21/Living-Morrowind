@@ -43,8 +43,10 @@ def needs_build(cfg):
         return False
     st = os.stat(cfg)
     want = (os.path.abspath(cfg), st.st_mtime, st.st_size)
-    # A map that knows no plugins (built from an empty cfg) is never good enough.
-    return _current_signature() != want or _map_plugin_count() == 0
+    # A map that knows no plugins (built from an empty cfg) is never good enough, and
+    # maps from before 1.3.0 lack the quest-giver list the follower system needs
+    # (or have the first, too-broad version of it).
+    return _current_signature() != want or _map_plugin_count() == 0 or not _map_has("quest_givers")
 
 
 def _map_plugin_count():
@@ -56,6 +58,21 @@ def _map_plugin_count():
 
 
 _kept_for = None   # cfg signature we already decided to leave alone
+
+
+QUEST_RULE = 2   # tools/build_landmass_map.py: quest_givers = NPCs whose lines start a quest
+
+
+def _map_has(key):
+    """True if the map has this key; for quest_givers, built with the current rule."""
+    try:
+        with open(MAP_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if key == "quest_givers":
+            return data.get("quest_rule") == QUEST_RULE and key in data
+        return key in data
+    except Exception:
+        return False
 
 
 def sync(cfg):
@@ -79,7 +96,7 @@ def sync(cfg):
         _kept_for = None
         return "built"
     signature = (os.path.abspath(cfg), os.stat(cfg).st_mtime, os.stat(cfg).st_size)
-    if _map_plugin_count() > 0:
+    if _map_plugin_count() > 0 and _map_has("quest_givers"):
         if _kept_for != signature:
             print("[LANDMASS] openmw.cfg has no plugin list right now (MO2 / OpenMW Player rewrites it); "
                   "keeping the existing landmass map.")

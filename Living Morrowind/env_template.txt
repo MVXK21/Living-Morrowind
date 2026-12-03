@@ -8,5 +8,11 @@ GEMINI_API_KEY=YOUR_GEMINI_API_KEY_HERE
 # OPENROUTER_MODEL=provider/model-name
 # OPENROUTER_FALLBACK_MODEL=provider/other-model-name
 # OPENROUTER_REASONING=none   (none = no hidden thinking: fastest and cheapest; low/medium/high let it think)
+# Followers: the disposition an NPC needs before agreeing to travel with you (0-100),
+# and how many can follow you at once.
+# FOLLOWER_DISPOSITION=50
+# FOLLOWER_MAX=3
+# Meet-ups: how many game hours an NPC waits at a meeting place (1-24).
+# MEETUP_WAIT_HOURS=3
 # OPENMW_CFG=C:/path/to/openmw.cfg
 # OPENMW_LOG=C:/path/to/openmw.log

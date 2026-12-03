@@ -1,0 +1,49 @@
+LIVING MORROWIND 1.3.0: NEXUS UPDATE NOTES
+==========================================
+
+File to upload:  dist/Living Morrowind 1.3.0 Nexus.zip
+Page text:       nexus-description.txt (full page, BBCode, with a "What's new in 1.3.0" section)
+Short summary:   nexus-summary.txt
+
+
+1. CHANGELOG (paste into the 1.3.0 changelog on Nexus)
+------------------------------------------------------
+
+- New: followers. Ask an NPC in chat to travel with you; they agree if they like you enough (disposition 50 by default, FOLLOWER_DISPOSITION in .env) and nothing keeps them at their post. Quest-givers, story-critical NPCs and NPCs with their own scripts stay put; guild members, trainers, guards, traders and townsfolk can come along.
+- Followers wait, follow again, or go home on request. Going home, they walk away (indoors, out through a door) and return to their own place and routine once you can't see them.
+- Followers can't die while with you, catch up after Recall or Intervention, and up to 3 can follow at once (FOLLOWER_MAX in .env).
+- New: meeting up. Ask an NPC to meet you at a named place and time and they go there: a town, a building in a town, a fort, cave, shrine or other named place, or "here". They wait about 3 game hours (MEETUP_WAIT_HOURS in .env), stay a while once you arrive, and remember being stood up. Followers can be sent on ahead and rejoin you when you arrive.
+- Giving and trading now work reliably: NPCs ask for, accept, give and sell items and gold, with Give, Accept and Trade (two-way) buttons above the chat box. NPCs give from their own pack; you can only give what you carry.
+- NPCs know the in-game date and time.
+- When the AI agrees to follow, meet or trade but leaves out the game instruction, a small extra check acts on it anyway.
+- Fixed: NPCs never received their disposition toward you.
+- Fixed: your gold could be missing from what NPCs see, so they couldn't take payment.
+- Fixed: item IDs from other mods (such as filled bottles) couldn't be traded.
+- Fixed: the campaign summary could be cut off before it finished.
+
+
+2. UPLOADING TO NEXUS (for you)
+-------------------------------
+
+1. On the mod's page, open the file manager and add a new file:
+   - File: dist/Living Morrowind 1.3.0 Nexus.zip
+   - Name: Living Morrowind 1.3.0
+   - Version: 1.3.0
+   - Category: Main file
+   - Mark it as an update of the 1.2.0 file so the old one moves to Old versions.
+2. Set the mod's version to 1.3.0.
+3. Replace the description with nexus-description.txt and the summary with nexus-summary.txt.
+4. Add the changelog above under version 1.3.0.
+5. Nexus scans the upload. The 1.3.0 zip has the same kinds of files that passed the 1.2.0 scan (Python, Lua, JSON, text and the two plugins), with no .bat, PowerShell or program files.
+
+
+3. UPDATING FROM 1.2.0 (for players; also on the description page)
+------------------------------------------------------------------
+
+1. Close OpenMW and the Living Morrowind window.
+2. In MO2, install the new zip and choose Merge when asked, not Replace. NPC memories live inside the mod folder, and Merge keeps them. Your API key is remembered in the private .env file, so it survives the update too.
+3. Start "Start Living Morrowind.py" again, then launch the game. The first start after updating may take a little longer while it rescans your load order (it now also finds quest-givers).
+
+Existing saves carry on as before. NPCs you've already met keep their memories and personalities.
+
+Optional settings in .env: FOLLOWER_DISPOSITION (default 50), FOLLOWER_MAX (default 3), MEETUP_WAIT_HOURS (default 3). See env_template.txt.

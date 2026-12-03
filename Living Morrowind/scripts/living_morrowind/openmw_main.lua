@@ -221,7 +221,7 @@ rebuildWindow = function()
         onAcceptOffer = function(items, itemDesc)
             currentOfferedItems = nil
             pcall(function()
-                core.sendGlobalEvent("LivingMW_GiveItem", { target = self.object or self, items = items })
+                core.sendGlobalEvent("LivingMW_GiveItem", { target = self.object or self, source = activeNPC, items = items })
             end)
             local sName = activeNPC and sentSer.getNPCName(activeNPC) or "NPC"
             local pName = sentSer.getPlayerData().name or "Player"
@@ -484,6 +484,15 @@ sendAIRequest = function(promptText, isSystemMsg)
             isThinking = false
             if raw then
                 local reply = sentIPC.extractReply(raw) or raw
+                local followerAction = sentIPC.extractFollowerAction(raw)
+                if followerAction and targetNPC then
+                    core.sendGlobalEvent("LMF_Command", { actor = targetNPC, action = followerAction,
+                                                          max = sentIPC.extractFollowerMax(raw) })
+                end
+                local meetup = sentIPC.extractMeetup(raw)
+                if meetup and targetNPC then
+                    core.sendGlobalEvent("LMM_Command", { actor = targetNPC, spec = meetup })
+                end
                 currentOfferedItems = filterProtectedItems(sentIPC.extractOfferedItems(raw))
                 currentRequestedItems = filterProtectedItems(sentIPC.extractRequestedItems(raw))
                 local sender = (lastRequestType == "listen_to_conversation") and "OVERHEARD" or (lastRequestType == "describe" and "SCENE" or npcName)
@@ -1825,6 +1834,7 @@ return {
                 pcall(function() sentChat.reset() end)
                 pcall(function() sentGuard.reset() end)
                 pcall(function() sentChat.ensureTopic() end)
+                pcall(function() core.sendGlobalEvent("LMF_RequestState", {}) end)
                 pcall(function()
                     sentSer.resetActiveSession()
                     local activeSessionID, parentSaveID = sentSer.getGameWorldID()
@@ -1918,6 +1928,17 @@ return {
         end,
         DialogueResponse = function(e)
             pcall(function() handleDialogueResponse(e) end)
+        end,
+        -- Follower system (sent_followers.lua)
+        LMF_State = function(data)
+            pcall(sentSer.setFollowerStates, data)
+        end,
+        -- Meet-ups (sent_meetups.lua)
+        LMM_State = function(data)
+            pcall(sentSer.setMeetupStates, data)
+        end,
+        LMF_Notice = function(data)
+            pcall(function() require('openmw.ui').showMessage(tostring(data and data.text or "")) end)
         end,
     },
 }

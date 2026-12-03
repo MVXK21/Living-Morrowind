@@ -93,6 +93,27 @@ function ipc.extractItems(json, key)
     return nil
 end
 
+-- "follow", "wait" or "dismiss" when the NPC agreed to one in this reply.
+function ipc.extractFollowerAction(json)
+    if not json then return nil end
+    local action = json:match('"follower_action"%s*:%s*"(%a+)"')
+    if action == "follow" or action == "wait" or action == "dismiss" then return action end
+    return nil
+end
+
+-- Meet-ups: the daemon's "meetup" field, "meet|kind|time|until|gx|gy|label|cells",
+-- "cancel", "leave" or "fail|place" (see meetups.spec in the daemon).
+function ipc.extractMeetup(json)
+    if not json then return nil end
+    local spec = json:match('"meetup"%s*:%s*"([^"]*)"')
+    if spec and spec ~= "" then return spec end
+    return nil
+end
+
+function ipc.extractFollowerMax(json)
+    return tonumber(json and json:match('"follower_max"%s*:%s*(%d+)'))
+end
+
 function ipc.extractOfferedItems(json)
     return ipc.extractItems(json, "offered_items")
 end

@@ -1,8 +1,8 @@
 """
 Package the "Living Morrowind" mod folder into an MO2-installable archive.
 
-    python build_release.py 1.2.0           -> dist/Living Morrowind 1.2.0.zip        (GitHub edition)
-    python build_release.py 1.2.0 --nexus   -> dist/Living Morrowind 1.2.0 Nexus.zip  (Nexus edition)
+    python build_release.py 1.3.0           -> dist/Living Morrowind 1.3.0.zip        (GitHub edition)
+    python build_release.py 1.3.0 --nexus   -> dist/Living Morrowind 1.3.0 Nexus.zip  (Nexus edition)
 
 The archive root is the mod's data root (living_morrowind.omwscripts, scripts/,
 the daemon files), which is what MO2 expects. Per-user runtime files are left out:
@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = os.path.join(HERE, "Living Morrowind")
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 NEXUS = "--nexus" in sys.argv[1:]
-VERSION = ARGS[0] if ARGS else "1.2.0"
+VERSION = ARGS[0] if ARGS else "1.3.0"
 
 EXCLUDE_DIRS = {"__pycache__", "worlds", ".legacy_bak", ".corrupted_bak"}
 EXCLUDE_FILES = [".env", ".env.txt", "daemon_debug.log", "daemon_debug.log.old", "openmw.log",
