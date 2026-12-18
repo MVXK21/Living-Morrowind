@@ -9,6 +9,15 @@ Regular topics, Barter, Persuasion and Goodbye all keep working, so free convers
 
 Based on Sentient Morrowind (https://www.nexusmods.com/morrowind/mods/60221) by BooskTheBold, and published here with his permission.
 
+What's new in 1.3.1
+-------------------
+
+- Women are women. The mod told the AI that every NPC, and every female player character, was male. Both are now right, in existing saves too.
+- Personalities last. NPCs got a new personality every time you saved or loaded. They now keep the one they have, which also saves an AI request per NPC each session. NPCs whose personality was written for the wrong gender get a new one the next time you talk to them. The narrator's evolving persona carries over as well.
+- Local only. The companion program no longer accepts connections from your network, only from your own PC, so Windows shouldn't ask for firewall access any more.
+
+Thanks to the player who reported the gender and network problems and tracked down their causes.
+
 What's new in 1.3.0
 -------------------
 

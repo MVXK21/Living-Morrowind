@@ -231,8 +231,14 @@ def open_db(world_id):
                             personality_summary TEXT,
                             long_term_goals TEXT,
                             initialized INTEGER DEFAULT 0,
+                            gender TEXT,
                             PRIMARY KEY (world_id, npc_id)
                           );""")
+        try:
+            # Databases from before 1.3.1 have no gender column.
+            cursor.execute("ALTER TABLE character_personality ADD COLUMN gender TEXT;")
+        except Exception:
+            pass
         cursor.execute("""CREATE TABLE IF NOT EXISTS custom_lore (
                             id TEXT PRIMARY KEY,
                             name TEXT,
@@ -590,7 +596,9 @@ def load_dm_state(world_id):
     db = open_db(world_id)
     if db:
         cursor = db.cursor()
-        sql = "SELECT archetype, mood, notes FROM dm_campaign_state WHERE world_id = ?;"
+        # The world id changes with every save and load, while this database is copied along, so
+        # fall back to the newest row an earlier session left (or the persona resets each time).
+        sql = "SELECT archetype, mood, notes FROM dm_campaign_state ORDER BY (world_id = ?) DESC, rowid DESC LIMIT 1;"
         try:
             cursor.execute(sql, (world_id,))
             row = cursor.fetchone()
@@ -1283,6 +1291,20 @@ def speech_rule_lines(target_stats):
             "stranger, traveller, citizen, sir, madam, or their name), even if you said otherwise before.",
             ""]
 
+def gender_rule_lines(target_stats, player):
+    """Direct lines for a female speaker or player. Until Dec 2026 the game reported everyone as
+    male, so existing memories and summaries call them 'he', and models copy what they read."""
+    def female(who):
+        return isinstance(who, dict) and str(who.get("gender") or "").strip().lower() == "female"
+    lines = []
+    if female(target_stats):
+        lines.append("- You are a woman. Speak and refer to yourself as one, even if earlier lines, memories or "
+                     "notes treat you as a man.")
+    if female(player):
+        lines.append("- The player is a woman. Refer to her as one, even if earlier lines, memories or notes "
+                     "treat her as a man.")
+    return ["### Who Is Speaking"] + lines + [""] if lines else []
+
 def lore_texts_for(world_id, profiles, talk):
     """Entry texts any of these speakers would know, cutoff first (narration and eavesdropping)."""
     texts = [lore.CUTOFF_LINE]
@@ -1651,13 +1673,22 @@ def get_or_create_personality(api_key, model_name, world_id, npc_id, npc_name, e
     if not db:
         return None, None
         
+    target_stats = load_target_stats_from_env(world_id, npc_id)
+    gender = str((target_stats or {}).get("gender") or "").strip().lower()
     cursor = db.cursor()
     try:
-        cursor.execute("SELECT personality_summary, long_term_goals FROM character_personality WHERE world_id = ? AND npc_id = ? AND initialized = 1", (world_id, npc_id))
+        # The world id changes with every save and load, while this database is copied along, so
+        # fall back to the newest row an earlier session left (or every NPC is rewritten each time).
+        cursor.execute("""SELECT personality_summary, long_term_goals, gender FROM character_personality
+                          WHERE npc_id = ? AND initialized = 1
+                          ORDER BY (world_id = ?) DESC, rowid DESC LIMIT 1""", (npc_id, world_id))
         row = cursor.fetchone()
-        if row:
+        # Before 1.3.1 every NPC was sent as male: rows without a gender were written for a man.
+        if row and (not gender or (row[2] or "male") == gender):
             db.close()
             return row[0], row[1]
+        if row:
+            print(f"[AI CORE HUB] Rewriting the personality of '{npc_name}': it was written for the wrong gender.")
     except Exception as e:
         print(f"[AI CORE ERROR] Failed to query personality from DB: {e}")
         db.close()
@@ -1666,7 +1697,6 @@ def get_or_create_personality(api_key, model_name, world_id, npc_id, npc_name, e
     db.close()
     print(f"[AI CORE HUB] Initializing persistent sticky personality for NPC '{npc_name}' (ID: {npc_id})")
     
-    target_stats = load_target_stats_from_env(world_id, npc_id)
     stats_desc = []
     if target_stats:
         stats_desc.append(f"Name: {target_stats.get('name', npc_name)}")
@@ -1713,9 +1743,9 @@ def get_or_create_personality(api_key, model_name, world_id, npc_id, npc_name, e
         cursor = db.cursor()
         try:
             cursor.execute("""INSERT OR REPLACE INTO character_personality 
-                             (world_id, npc_id, personality_summary, long_term_goals, initialized) 
-                             VALUES (?, ?, ?, ?, 1)""", 
-                           (world_id, npc_id, personality_summary, long_term_goals))
+                             (world_id, npc_id, personality_summary, long_term_goals, initialized, gender) 
+                             VALUES (?, ?, ?, ?, 1, ?)""", 
+                           (world_id, npc_id, personality_summary, long_term_goals, gender or None))
             db.commit()
             print(f"[AI CORE HUB] Cached personality for '{npc_name}' successfully.")
         except Exception as ex:
@@ -2650,6 +2680,7 @@ def _process_request_impl(api_key, model_name, payload):
         sys_prompt_lines.extend(lore_lines_for(world_id, profile, f"{prompt} {last_reply}", speaker=npc_name))
         rule = speech_rule_lines(target_stats)
         sys_prompt_lines.extend(rule)
+        sys_prompt_lines.extend(gender_rule_lines(target_stats, env_player))
         if not is_narrator:
             follow_lines, follow_allowed = follower_rules(world_id, target_stats)
             sys_prompt_lines.extend(follow_lines)
@@ -3222,7 +3253,8 @@ def main():
     server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     tcp_ok = True
     try:
-        server_socket.bind(('', 50007))
+        # This PC only: the port takes commands such as shutdown, so it must not be open to the network.
+        server_socket.bind(('127.0.0.1', 50007))
         server_socket.listen(5)
         print("[AI CORE HUB] Python TCP Server Active. Listening on port 50007...")
     except Exception as e:

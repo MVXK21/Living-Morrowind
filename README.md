@@ -4,6 +4,14 @@ AI-driven NPCs, creatures and narrator for **OpenMW**, packaged as a drop-in **M
 
 Talk to anyone in the world in your own words, right inside the normal dialogue menu. NPCs remember you, react to your gear, bounty, deeds and surroundings, trade and hand over items, travel with you and meet you where you ask, and an evolving narrator chronicles your journey.
 
+## What's new in 1.3.1
+
+- **Women are women.** The mod told the AI that every NPC, and every female player character, was male. Both are now right, in existing saves too.
+- **Personalities last.** NPCs got a new personality every time you saved or loaded. They now keep the one they have, which also saves an AI request per NPC each session. NPCs whose personality was written for the wrong gender get a new one the next time you talk to them. The narrator's evolving persona carries over as well.
+- **Local only.** The companion program no longer accepts connections from your network, only from your own PC, so Windows shouldn't ask for firewall access any more.
+
+Thanks to the player who reported the gender and network problems and tracked down their causes.
+
 ## What's new in 1.3.0
 
 - **Followers:** ask an NPC in chat to travel with you. Whether they agree depends on their disposition toward you (50 or more by default) and their duties: quest-givers, story-critical NPCs and NPCs with scripts of their own stay put, while guild members, trainers, guards, traders and townsfolk can come along. Ask them to wait, to come along again, or to go home: they walk away (indoors, out through a door) and return to their own place and routine once you can't see them. While they travel with you they can't die, they catch up after Recall or Intervention, and up to 3 can follow you at once.
@@ -168,7 +176,7 @@ See [`Living Morrowind/README.txt`](Living%20Morrowind/README.txt) for customiza
 ## Building a release
 
 ```
-python build_release.py 1.3.0
+python build_release.py 1.3.1
 ```
 
 ## Credits

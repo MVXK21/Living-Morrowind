@@ -85,6 +85,12 @@ function serialize.getClassName(classId, fallback)
     return resolvedName
 end
 
+-- NPC records (the player's too) have isMale; isFemale exists only on body parts, so reading
+-- it made everyone male until Dec 2026.
+function serialize.genderOf(rec)
+    return (rec and rec.isMale == false) and "female" or "male"
+end
+
 function serialize.getPlayerData()
     local ok, rec = pcall(function() return types.Player.record(self) end)
     local rawClass = (ok and rec and rec.class) or "Adventurer"
@@ -92,7 +98,7 @@ function serialize.getPlayerData()
     return {
         name   = (ok and rec and rec.name) or "Traveler",
         race   = serialize.getRaceName(ok and rec and rec.race),
-        gender = (ok and rec and rec.isFemale and "female") or "male",
+        gender = serialize.genderOf(ok and rec),
         class  = className,
         level  = (ok and rec and rec.level) or 1,
     }
@@ -427,7 +433,7 @@ function serialize.serializeNPC(actor)
         id                = actor.recordId or "unknown",
         name              = rec.name or "Unknown",
         race              = serialize.getRaceName(rec.race),
-        gender            = rec.isFemale and "female" or "male",
+        gender            = serialize.genderOf(rec),
         class             = className,
         level             = rec.level or 1,
         disposition       = disp,
@@ -881,7 +887,7 @@ function serialize.getNearbyEntities()
                         if r.name then recName = r.name end
                         if actorStats then
                             actorStats.race   = serialize.getRaceName(r.race)
-                            actorStats.gender = r.isFemale and "female" or "male"
+                            actorStats.gender = serialize.genderOf(r)
                             actorStats.class  = r.class or "Commoner"
                             actorStats.level  = r.level or 1
                         end
