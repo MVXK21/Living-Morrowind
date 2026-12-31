@@ -62,3 +62,6 @@ copied here. `expertise.json` and the mod's code are not covered by that licence
 * `quest`: `"Journal_ID:stage"` (or a list, all required): known only once the player's
   journal has reached that stage.
 * `until`: the same form (a list means any): no longer known once reached.
+* `world`: `cyrodiil` for people of the "Cyrodiil for OpenMW" mod's land only, `!cyrodiil` for
+  everyone else (the Gold Coast entries written for Project Cyrodiil).
+* `needs`: `cyrodiil` if it is only true with that mod in the load order (the fire at Kvatch).

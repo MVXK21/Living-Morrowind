@@ -100,6 +100,44 @@ CUSTOMIZING
   addons/                               drop-in Python addons
 
 --------------------------------------------------------------------------------
+CYRODIIL: STARRY HEART OF NIRN
+--------------------------------------------------------------------------------
+  Living Morrowind supports the mod "Cyrodiil: Starry Heart of Nirn" (Cyrodiil
+  for OpenMW), which adds the whole of Cyrodiil. There is nothing to
+  set up: it is recognised in your load order.
+
+  - NPCs know which town or region they are in, from the snows of Bruma to the
+    marshes of Blackwood, and what is nearby.
+  - They know their own home: its inns, shops, customs and news.
+  - Followers and meetings work there and between Cyrodiil and Morrowind.
+    Dismissed followers go home, whichever land that is in.
+  - The lore is the old lore: jungle and rivers, a mystical east and a
+    soldierly west, in the year 3E 427.
+
+--------------------------------------------------------------------------------
+WINNING PEOPLE OVER (OR NOT)
+--------------------------------------------------------------------------------
+  What you say in chat changes how much an NPC likes you: their real
+  disposition, the bar in the dialogue window. It is a way to raise it without
+  the Persuasion menu, bribes or charm spells, and a way to ruin it.
+
+  - The NPC judges your words as the person they are: character, race,
+    faction, beliefs and what they remember of you. A compliment that pleases
+    a vain noble can annoy an Ashlander.
+  - Good arguments, real help and kindness raise it. Insults, threats and
+    lies lower it. Small talk and fair trades change nothing, and empty or
+    repeated flattery soon backfires.
+  - A line in the dialogue window tells you when it changes.
+  - You can win at most 20 points per NPC per game day, and less as you near
+    100. There is no limit on what you can lose.
+  - High Speechcraft and Personality help a little, and winning someone over
+    trains Speechcraft.
+  - Prices, services and whether they will follow or meet you all go by the
+    new value. Somebody who comes to hate you may attack, as always.
+  - In .env: DISPOSITION_STRENGTH (1 is normal, 2 doubles it, 0 turns it off)
+    and DISPOSITION_DAILY_MAX (20).
+
+--------------------------------------------------------------------------------
 GIVING AND TRADING
 --------------------------------------------------------------------------------
   Offer an NPC something, ask for something, or haggle in chat ("Here, have a

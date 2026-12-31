@@ -17,6 +17,7 @@ Places come from the landmass map the daemon builds from the load order:
 import math
 import re
 
+import cyrodiil_world
 import landmass
 
 DAY = 86400
@@ -247,8 +248,25 @@ def _for_interior(idx, name):
     return {"kind": "outside", "label": _titled(prefix), "cells": group[:8]}
 
 
-def resolve_place(text, context_town=""):
-    """A meeting place from the AI's words: dict(kind, label, cells, gx, gy) or None."""
+def resolve_place(text, context_town="", world=""):
+    """A meeting place from the AI's words: dict(kind, label, cells, gx, gy) or None.
+    world: "cyrodiil" when the player is in the Cyrodiil mod's land; its places then come first."""
+    q = str(text or "").strip().lower().strip(".!?\"'")
+    if q not in _HERE and cyrodiil_world.installed():
+        def cyr():
+            return cyrodiil_world.find_place(text, context_town if world == "cyrodiil" else "", _tokens)
+        if world == "cyrodiil":
+            return cyr() or _resolve_classic(text, "")
+        # Other mods may have an empty field already called Bruma; the built city is meant.
+        name = cyrodiil_world.clean_name(q).lower()
+        if cyrodiil_world.is_city(q) and not any(n.startswith(name + ",") for n in _index()["interior_list"]):
+            return cyr()
+        return _resolve_classic(text, context_town) or cyr()
+    return _resolve_classic(text, context_town)
+
+
+def _resolve_classic(text, context_town=""):
+    """resolve_place for places in Morrowind's own format."""
     q = re.sub(r"\s+", " ", str(text or "").strip().lower().strip(".!?\"'"))
     q = re.sub(r"^(the|at the|at)\s+", "", q)
     if not q:
@@ -286,11 +304,19 @@ _PRIVATE = re.compile(r"\b(house|home|residence|manor|farmhouse|estate|apartment
                       r"warehouse|stable|stables|tower top|upper level|lower level)\b|:", re.IGNORECASE)
 
 
-def town_places(town, limit=60):
+# The Cyrodiil mod names every tower, dungeon and private wing of a castle.
+_CYR_BACK = re.compile(r"\b(tower|barracks|dungeon|undercroft|living|service hall|secret|lords manor|for sale|captain|"
+                       r"private|hidden|sanctum|deck|cabin|ii|upstairs|second floor|third floor|wing|prison|bastion|lobby|bloodworks|tunnel|"
+                       r"old way|catacombs|subterrane|chambers|lodgings?|study|mausoleum|watchtower|armory|archives|scrolls|crypt|2nd floor|3rd floor)\b", re.IGNORECASE)
+
+
+def town_places(town, limit=60, world=""):
     """Public buildings in a town, for the prompt: 'Eight Plates', 'Guild of Mages', ..."""
     town = str(town or "").strip().lower()
     if not town:
         return []
+    if world == "cyrodiil":
+        return [n for n in cyrodiil_world.rooms_in(town) if not _PRIVATE.search(n) and not _CYR_BACK.search(n)][:limit]
     names = []
     for n in _index()["interior_list"]:
         if n.startswith(town + ", "):
@@ -319,7 +345,7 @@ def spec(place, time, until):
 
 # ── prompt rules ─────────────────────────────────────────────────────────────
 
-def rules(t, game_time, player_line, context_town, block_reason, wait_hours):
+def rules(t, game_time, player_line, context_town, block_reason, wait_hours, world=""):
     """Prompt lines about meeting the player, and the meet-up actions this NPC may take.
     t: the NPC's data from the game (t['meetup'], t['meetup_outcome'] from sent_meetups.lua).
     block_reason: why this NPC can't go anywhere with the player (None if it can).
@@ -374,7 +400,7 @@ def rules(t, game_time, player_line, context_town, block_reason, wait_hours):
         lines.append("- The player's words are about meeting up. If you agree to a place and time in this reply, "
                      "the [MEET: ...] tag is required: words alone arrange nothing. "
                      "For example: [MEET: Balmora, Eight Plates | 0 | 20].")
-        places = town_places(context_town)
+        places = town_places(context_town, world=world)
         if places:
             lines.append(f"- Public places in {_titled(context_town)} you might name: {', '.join(places)}.")
     if len(lines) == 1:
@@ -383,7 +409,7 @@ def rules(t, game_time, player_line, context_town, block_reason, wait_hours):
     return lines, allowed
 
 
-def plan(found, allowed, now, context_town, wait_hours):
+def plan(found, allowed, now, context_town, wait_hours, world=""):
     """Turn a tag from take_tags into (response spec, log text) or (None, reason)."""
     if not found:
         return None, None
@@ -396,7 +422,7 @@ def plan(found, allowed, now, context_town, wait_hours):
     if now is None:
         return None, "the game did not send the time"
     _, place_text, day_text, hour_text = found
-    place = resolve_place(place_text, context_town)
+    place = resolve_place(place_text, context_town, world)
     if not place:
         return None, f"no place called '{place_text}' found in the load order"
     day, hour = parse_day(day_text), parse_hour(hour_text)

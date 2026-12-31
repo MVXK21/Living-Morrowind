@@ -566,6 +566,9 @@ def resolve(player):
     """Return a dict describing where the player is."""
     player = player or {}
     loc = player.get("location") if isinstance(player.get("location"), dict) else {}
+    if isinstance(loc.get("cyr"), dict):
+        import cyrodiil_world      # a cell of the "Cyrodiil for OpenMW" mod
+        return cyrodiil_world.resolve(player, loc)
     cell = loc.get("cell") or player.get("cell") or ""
     is_ext = bool(loc.get("is_exterior"))
     region = loc.get("region") or ""
@@ -660,8 +663,9 @@ def _place_phrase(info):
     if cell and not cell.lower().startswith("cell ("):
         parts.append(cell)
     elif info.get("is_exterior"):
-        parts.append("the wilderness")
-    if info.get("region") and info["region"].lower() not in (info.get("cell") or "").lower():
+        parts.append(f"the wilderness near {info['near']}" if info.get("near") else "the wilderness")
+    if info.get("region") and info["region"].lower() not in (info.get("cell") or "").lower() \
+            and info["region"] not in p["full_name"]:
         parts.append(info["region"])
     parts.append(p["full_name"])
     return ", ".join(parts)
@@ -682,7 +686,7 @@ def location_block(info):
     if info.get("cell"):
         place.append(f"**Cell**: {info['cell']} ({'outdoors' if info.get('is_exterior') else 'indoors'})")
     if info.get("region"):
-        note = REGION_NOTES.get(info.get("region_id", ""), "")
+        note = f"near {info['near']}" if info.get("near") else REGION_NOTES.get(info.get("region_id", ""), "")
         place.append(f"**Region**: {info['region']}" + (f" ({note})" if note else ""))
     if place:
         lines.append("- " + " | ".join(place))
@@ -810,7 +814,10 @@ def lore_for(info, lore_cfg):
     if lm == "unknown":
         return lore_cfg.get("general_lore", "") + "\n(Note: the player's landmass is uncertain; the lore above describes Vvardenfell only.)"
     p = info["profile"]
-    text = overrides.get(lm) or p["summary"]
+    # The Cyrodiil mod covers the whole province, region by region; "cyrodiil" below is the
+    # Gold Coast of Project Cyrodiil, so it has an override key of its own.
+    key = "cyrodiil_province" if info.get("world") == "cyrodiil" else lm
+    text = overrides.get(key) or p["summary"]
     return (
         f"{text}\n"
         f"(The player is in {p['name']}, not Vvardenfell. Vvardenfell lore applies only to that island"
@@ -819,9 +826,12 @@ def lore_for(info, lore_cfg):
     )
 
 
-def personality_line(info):
-    """Line added to the stats used when a new NPC personality is generated."""
+def personality_line(info, home=None):
+    """Line added to the stats used when a new NPC personality is generated.
+    home: where they come from, if the game says so and it isn't simply here."""
     p = info["profile"]
+    if home:
+        return f"Home: from {home} in Cyrodiil. Their goals, worries and speech should fit that place."
     if info["landmass"] == "unknown":
         return f"Home: {info.get('cell') or 'unknown'}"
     return f"Home: lives and works in {_place_phrase(info)}. Their goals, worries and speech should fit {p['name']}."

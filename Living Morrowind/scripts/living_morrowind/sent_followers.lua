@@ -10,12 +10,14 @@
 local world = require('openmw.world')
 local types = require('openmw.types')
 local util  = require('openmw.util')
+local lmWorld = require('scripts.living_morrowind.lm_world')
 
 local FOLLOWER_SCRIPT = "scripts/living_morrowind/lm_follower.lua"
 local maxFollowers    = 3       -- FOLLOWER_MAX in .env; the daemon sends it with each command
 local CHECK_INTERVAL  = 1.0
 local LEFT_BEHIND_SEC = 3       -- seconds apart from the player before catching up
 local FAR_EXTERIOR    = 6000    -- in exteriors, farther than this counts as left behind
+local FAR_WALLED      = 1200    -- ...and this with a wall of the Imperial City in between
 
 local M = {}
 
@@ -64,13 +66,7 @@ local function whyNot(actor)
 end
 
 local function homeOf(actor)
-    local cell = actor.cell
-    return {
-        cellName   = cell.isExterior and "" or cell.name,
-        isExterior = cell.isExterior,
-        position   = actor.position,
-        yaw        = actor.rotation:getYaw(),   -- a plain number saves cleanly
-    }
+    return lmWorld.ref(actor.cell, actor.position, actor.rotation:getYaw())   -- a plain number saves cleanly
 end
 
 -- Set by sent_global.lua: an NPC with a meet-up who joins the player keeps the home
@@ -131,7 +127,8 @@ end
 -- Behind the player, a short step away, on the same floor.
 local function sendHome(actor, home)
     pcall(function()
-        actor:teleport(home.cellName, home.position, { rotation = util.transform.rotateZ(home.yaw or 0) })
+        local cell = lmWorld.cellOf(world, home)
+        if cell then actor:teleport(cell, home.position, { rotation = util.transform.rotateZ(home.yaw or 0) }) end
     end)
 end
 
@@ -142,10 +139,10 @@ end
 local function apart(actor, p)
     local ac, pc = actor.cell, p.cell
     if not ac or not pc then return true end
-    if ac.isExterior and pc.isExterior then
-        return (actor.position - p.position):length() > FAR_EXTERIOR
-    end
-    return not (ac.name == pc.name and ac.isExterior == pc.isExterior)
+    if not lmWorld.sameSpace(ac, pc) then return true end
+    if not ac.isExterior then return false end
+    local dist = (actor.position - p.position):length()
+    return dist > FAR_EXTERIOR or (dist > FAR_WALLED and lmWorld.walledOff(actor, p))
 end
 
 local function keep(dt)
@@ -170,8 +167,7 @@ local function keep(dt)
                 if disabled or f.apart >= LEFT_BEHIND_SEC then
                     f.apart = 0
                     pcall(function()
-                        local cell = p.cell
-                        a:teleport(cell.isExterior and "" or cell.name, besidePlayer(p), { onGround = true })
+                        a:teleport(p.cell, besidePlayer(p), { onGround = true })   -- the cell itself: also names its world
                     end)
                     a:sendEvent("LMF_SetMode", { mode = "follow" })
                 end

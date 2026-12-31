@@ -3,6 +3,7 @@ local world = require('openmw.world')
 local types = require('openmw.types')
 local followers = require('scripts.living_morrowind.sent_followers')
 local meetups = require('scripts.living_morrowind.sent_meetups')
+local disposition = require('scripts.living_morrowind.sent_disposition')
 
 local PROTECTED_QUEST_ITEMS = {
     ["bk_a1_1_caiuspackage"] = true,
@@ -203,6 +204,7 @@ local handlers = {
 -- plus per-frame upkeep and saves.
 for name, fn in pairs(followers.eventHandlers) do handlers.eventHandlers[name] = fn end
 for name, fn in pairs(meetups.eventHandlers) do handlers.eventHandlers[name] = fn end
+for name, fn in pairs(disposition.eventHandlers) do handlers.eventHandlers[name] = fn end
 followers.homeBeforeMeeting = meetups.takeOver
 meetups.isFollower = followers.isFollower
 meetups.releaseFollower = followers.release
@@ -211,10 +213,12 @@ meetups.rejoin = function(actor)
 end
 handlers.engineHandlers = {
     onUpdate = function(dt) followers.onUpdate(dt); meetups.onUpdate(dt) end,
-    onSave = function() return { followers = followers.onSave(), meetups = meetups.onSave() } end,
+    onSave = function() return { followers = followers.onSave(), meetups = meetups.onSave(),
+                               disposition = disposition.onSave() } end,
     onLoad = function(data)
         followers.onLoad(data and data.followers)
         meetups.onLoad(data and data.meetups)
+        disposition.onLoad(data and data.disposition)
     end,
 }
 handlers.eventHandlers.LMF_RequestState = function() followers.pushState(); meetups.pushState() end

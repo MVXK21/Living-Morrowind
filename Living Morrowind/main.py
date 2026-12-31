@@ -9,6 +9,8 @@ import paths
 import chat_layout
 import prompt_generator
 import landmass
+import cyrodiil_world
+import disposition
 import lore
 import meetups
 import trade
@@ -1155,6 +1157,22 @@ def find_untagged_trade(api_key, model_name, npc_mem, npc_name, reply, player_li
         print(f"[LIVINGMW_TRADE] Hand-over check failed: {e}")
         return ""
 
+def find_untagged_opinion(api_key, model_name, history, npc_name, reply, target, personality):
+    """The reply has no [DISPOSITION] tag: ask the model, in a small separate call, how the player's
+    last words were taken (disposition.py). history: the talk so far, ending with the player's line."""
+    try:
+        exchange = [("Player" if m.get("role") == "user" else npc_name, m.get("text", ""))
+                    for m in history if isinstance(m, dict)][-5:]
+        exchange.append((npc_name, reply))
+        answer = call_gemini_single_prompt(api_key, model_name,
+                                           disposition.extraction_prompt(exchange, npc_name, target, personality),
+                                           max_tokens=10, system_instruction=disposition.EXTRACT_SYSTEM, interactive=True)
+        print(f"[LIVINGMW_DISPO] No tag from {npc_name}; opinion check says: {str(answer or '').strip()[:40]!r}")
+        return disposition.parse_extraction(answer)
+    except Exception as e:
+        print(f"[LIVINGMW_DISPO] Opinion check failed: {e}")
+        return None
+
 def load_player_from_env(world_id):
     """The player's data from the last request (environment.json), or {}."""
     try:
@@ -1713,7 +1731,9 @@ def get_or_create_personality(api_key, model_name, world_id, npc_id, npc_name, e
         stats_desc.append(f"Name: {npc_name}")
         stats_desc.append(f"Type: {entity_type}")
     try:
-        stats_desc.append(landmass.personality_line(landmass.resolve_world(get_world_dir(world_id))))
+        here = landmass.resolve_world(get_world_dir(world_id))
+        away = cyrodiil_world.home_lines(target_stats, here)
+        stats_desc.append(landmass.personality_line(here, home=target_stats["home"] if away else None))
     except Exception as e:
         print(f"[LANDMASS] Failed to add home location to personality: {e}")
         
@@ -2411,7 +2431,7 @@ def update_environment_from_payload(world_id, request_data):
 
     final_target = dict(existing_entity.get("target", {}))
     if isinstance(incoming_target, dict) and incoming_target:
-        final_target = incoming_target
+        final_target = cyrodiil_world.take_home(incoming_target)
 
     # Save entity_tracker.json
     entity_payload = {
@@ -2668,6 +2688,7 @@ def _process_request_impl(api_key, model_name, payload):
     target_stats = None
     # The town the player is in ("Balmora, Eight Plates" -> "Balmora"), for naming places.
     context_town = ((loc_info or {}).get("settlement") or "").split(",")[0].strip()
+    context_world = (loc_info or {}).get("world") or ""
     if entity_type != "Creature":
         speaker_mem = narrator_mem if is_narrator else npc_mem
         last_reply = next((m.get("text", "") for m in reversed(speaker_mem.get("short_term", []))
@@ -2681,12 +2702,13 @@ def _process_request_impl(api_key, model_name, payload):
         rule = speech_rule_lines(target_stats)
         sys_prompt_lines.extend(rule)
         sys_prompt_lines.extend(gender_rule_lines(target_stats, env_player))
+        sys_prompt_lines.extend(cyrodiil_world.home_lines(target_stats, loc_info))
         if not is_narrator:
             follow_lines, follow_allowed = follower_rules(world_id, target_stats)
             sys_prompt_lines.extend(follow_lines)
             meet_lines, meet_allowed = meetups.rules(
                 target_stats, game_time, prompt, context_town,
-                leave_block_reason(target_stats or {}, follower_settings()[0]), meetup_wait_hours())
+                leave_block_reason(target_stats or {}, follower_settings()[0]), meetup_wait_hours(), context_world)
             sys_prompt_lines.extend(meet_lines)
             sys_prompt_lines.extend(trade.rules(prompt, env_player, target_stats))
             if "leave" in meet_allowed:
@@ -2700,6 +2722,10 @@ def _process_request_impl(api_key, model_name, payload):
                     m["text"] = strip_dunmer_address(m.get("text", ""))
 
     addon_manager.modify_system_prompt(world_id, npc_id, npc_name, prompt, sys_prompt_lines)
+    # Last in the prompt: the tag is wanted in every reply, and models drop what stands further up.
+    opinion_counts = not is_narrator and disposition.counts(prompt, target_stats, entity_type)
+    if opinion_counts:
+        sys_prompt_lines.extend(disposition.rules())
     final_sys_prompt = "\n".join(sys_prompt_lines)
 
     if is_narrator:
@@ -2744,6 +2770,12 @@ def _process_request_impl(api_key, model_name, payload):
         lua_cmds = []
         requested_items = []
         offered_items = []
+        reply, opinion = disposition.take_tag(reply)
+        opinion_check = None
+        if opinion_counts and opinion is None and reply and disposition.worth_asking(prompt):
+            # Runs beside the other checks below, so the player waits for the slowest one only.
+            opinion_check = ThreadPoolExecutor(max_workers=1).submit(
+                find_untagged_opinion, api_key, model_name, list(npc_mem["short_term"]), npc_name, reply, target_stats, pers_summary)
         reply, meet_found = meetups.take_tags(reply)
         reply, follower_action = take_follower_tag(reply, follow_allowed)
         if (not follower_action and reply and follow_allowed and not is_game_followup(prompt)
@@ -2751,7 +2783,7 @@ def _process_request_impl(api_key, model_name, payload):
             follower_action = find_untagged_follower_action(api_key, model_name, npc_mem, npc_name, reply, follow_allowed)
         if not meet_found and reply and "meet" in meet_allowed and meetups.mentions_meeting(prompt):
             meet_found = find_untagged_meeting(api_key, model_name, npc_mem, npc_name, reply, game_time)
-        meetup_spec, meet_note = meetups.plan(meet_found, meet_allowed, game_time, context_town, meetup_wait_hours())
+        meetup_spec, meet_note = meetups.plan(meet_found, meet_allowed, game_time, context_town, meetup_wait_hours(), context_world)
         if meet_found and not meetup_spec:
             print(f"[LIVINGMW_MEET] Ignored {meet_found}: {meet_note}.")
             if meet_found[0] == "meet" and "meet" in meet_allowed:
@@ -2802,6 +2834,14 @@ def _process_request_impl(api_key, model_name, payload):
             res_dict["follower_max"] = follower_settings()[1]
         if meetup_spec:
             res_dict["meetup"] = meetup_spec
+        if opinion_check:
+            opinion = opinion_check.result()
+        change = disposition.points(opinion, env_player) if opinion_counts else 0
+        if opinion_counts:
+            print(f"[LIVINGMW_DISPO] {npc_name}: score {opinion}, {change:+d} disposition")
+        if change:
+            res_dict["disposition_change"] = change
+            res_dict["disposition_daily"] = disposition.settings()[1]
         if requested_items:
             res_dict["requested_items"] = requested_items
             res_dict["requested_item"] = requested_items[0]

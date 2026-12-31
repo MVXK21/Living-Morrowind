@@ -55,6 +55,7 @@ function serialize.getNPCDisposition(actor)
 end
 
 local core   = require('openmw.core')
+local lmWorld = require('scripts.living_morrowind.lm_world')
 
 function serialize.getClassName(classId, fallback)
     local defFallback = fallback or "Adventurer"
@@ -603,7 +604,8 @@ end
 function serialize.noteExterior()
     pcall(function()
         local cell = self.cell
-        if cell and cell.isExterior then
+        -- Not in the Cyrodiil mod: its squares would be read as Morrowind's.
+        if cell and cell.isExterior and not lmWorld.isCyrodiil(cell) then
             local r = cell.region
             if r == "" then r = nil end
             local nm = cell.name
@@ -642,6 +644,16 @@ function serialize.getLocationData()
             loc.grid_x = cell.gridX
             loc.grid_y = cell.gridY
         end
+        -- The "Cyrodiil for OpenMW" mod: its cells have no region and often no name, so the
+        -- daemon goes by world and position (cyrodiil_world.py).
+        if lmWorld.isCyrodiil(cell) then
+            if cell.isExterior then
+                loc.cyr = { world = string.format("%06x", lmWorld.numberOf(cell.worldSpaceId)),
+                            x = math.floor(self.position.x), y = math.floor(self.position.y) }
+            else
+                loc.cyr = { cell = string.format("%06x", lmWorld.numberOf(cell.id)) }
+            end
+        end
     end)
     loc.weather = currentWeatherName(cell)
 
@@ -654,9 +666,9 @@ function serialize.getLocationData()
             if not nearby.doors then return end
             for _, door in ipairs(nearby.doors) do
                 if #outside >= 3 and #inside >= 3 then break end
-                local okT, isTp = pcall(types.Door.isTeleport, door)
-                if okT and isTp then
-                    local okC, dc = pcall(types.Door.destCell, door)
+                local Door = lmWorld.teleportDoor(door)
+                if Door then
+                    local okC, dc = pcall(Door.destCell, door)
                     if okC and dc then
                         local e = {}
                         pcall(function()
@@ -910,7 +922,9 @@ function serialize.getNearbyEntities()
             elseif ref.type == types.Armor then typeStr = "Armor"
             elseif ref.type == types.Clothing then typeStr = "Clothing"
             elseif ref.type == types.Container then typeStr = "Container"
-            elseif ref.type == types.Door then typeStr = "Door"
+            elseif ref.type == types.Door or (types.ESM4Door and ref.type == types.ESM4Door) then
+                typeStr = "Door"
+                pcall(function() recName = ref.type.record(ref).name or recName end)
             elseif ref.type == types.Potion or ref.type == types.Book or ref.type == types.Ingredient then typeStr = "Item"
             elseif ref.type == types.Activator then typeStr = "Activator"
             elseif ref.type == types.Static then typeStr = "Static"
@@ -924,6 +938,7 @@ function serialize.getNearbyEntities()
             end
 
             if not recName or recName == "" then return end
+            if recName:find("^FormId:") then return end   -- a nameless wall or rock of an Oblivion-format land
 
             local entry = {
                 id = ref.recordId or "unknown",

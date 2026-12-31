@@ -26,6 +26,7 @@ from collections import Counter, defaultdict, deque
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+import cyrodiil_world  # noqa: E402
 import landmass  # noqa: E402
 import paths  # noqa: E402
 
@@ -215,6 +216,7 @@ def build(cfg, out_path, list_unmapped=False, log=print, content=None, content_s
     quest_lines = []      # (actor, journal id, stage) from lines written for one NPC
     current_dial = ("", None)
     parsed = 0
+    cyrodiil = None       # CyrodiilWorld.esm, if it is in the load order
 
     for c in content:
         low = c.lower()
@@ -225,6 +227,16 @@ def build(cfg, out_path, list_unmapped=False, log=print, content=None, content_s
             print(f"  [skip] not found in data dirs: {c}")
             continue
         parsed += 1
+        if cyrodiil_world.is_tes4(path):
+            # Oblivion's file format: not for the Morrowind reader below.
+            if low == cyrodiil_world.FILE.lower():
+                try:
+                    cyrodiil = cyrodiil_world.scan(path)
+                    print(f"Cyrodiil for OpenMW: {len(cyrodiil['towns'])} towns and districts, "
+                          f"{len(cyrodiil['interiors'])} interiors, {len(cyrodiil['places'])} landmarks")
+                except Exception as ex:
+                    print(f"  [warn] could not read {c}: {ex}")
+            continue
         # Regions (cheap second pass on REGN only)
         try:
             with open(path, "rb") as f:
@@ -409,6 +421,7 @@ def build(cfg, out_path, list_unmapped=False, log=print, content=None, content_s
         "interiors": dict(sorted(int_lm.items())),
         "settlements": dict(sorted(settlements.items())),
         "prefixes": dict(sorted(prefixes.items())),
+        **({"cyrodiil_world": cyrodiil} if cyrodiil else {}),
         "quest_rule": 2,   # quest_givers = NPCs whose own lines start a quest
         "quest_givers": sorted({a for a, q, s in quest_lines if q in first_stage and s == first_stage[q]}),
     }

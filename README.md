@@ -4,6 +4,13 @@ AI-driven NPCs, creatures and narrator for **OpenMW**, packaged as a drop-in **M
 
 Talk to anyone in the world in your own words, right inside the normal dialogue menu. NPCs remember you, react to your gear, bounty, deeds and surroundings, trade and hand over items, travel with you and meet you where you ask, and an evolving narrator chronicles your journey.
 
+## What's new in 1.4.0 (in development)
+
+This version is in the repository but not released yet; the [Releases](../../releases) page still has 1.3.1.
+
+- **Win people over by talking.** What you say in chat now changes an NPC's real disposition toward you, up or down, judged by who they are and what they know of you. It is an alternative to the Persuasion menu, bribes and charm spells. See [Winning people over](#winning-people-over).
+- **Cyrodiil.** Living Morrowind works with [Cyrodiil: Starry Heart of Nirn](https://github.com/MVXK21/cyrodiil-for-openmw): its people know their towns, homes and lore, and followers and meetings work there. Nothing to set up, and the mod isn't required. See [below](#cyrodiil-starry-heart-of-nirn).
+
 ## What's new in 1.3.1
 
 - **Women are women.** The mod told the AI that every NPC, and every female player character, was male. Both are now right, in existing saves too.
@@ -107,11 +114,28 @@ The `.bat` launcher is Windows-only. Install the mod as above, copy `env_templat
 
 **Coming from Sentient Morrowind?** Copy `scripts/sentient_morrowind/worlds/` from the old mod into `scripts/living_morrowind/worlds/` and your saves keep their NPC memories.
 
+## Cyrodiil: Starry Heart of Nirn
+
+Living Morrowind supports the [Cyrodiil: Starry Heart of Nirn](https://github.com/MVXK21/cyrodiil-for-openmw) mod, which adds the whole of Cyrodiil as land in Oblivion's file format. It is recognised in the load order; nothing needs setting up, and nothing changes without it. NPCs know their town or region and the nearest landmark, know their own home (its inns, shops, customs and news), and followers and meetings work there and between the two lands.
+
+How it works: `cyrodiil_world.py` reads `CyrodiilWorld.esm` when the landmass map is built (towns, interiors, landmarks, and the exact spots where doors put people). In the game, `lm_world.lua` tells the worlds apart, so that homes and meeting spots are remembered together with their world. The lore is in `lore/cyrodiil_province.json` and follows the first Pocket Guide to the Empire where sources differ.
+
 ## Giving and trading
 
 Offer something, ask for something, or haggle in chat ("Here, have a drink", "I'll buy that dagger for 20 drakes"). When the NPC agrees, buttons appear above the chat box: **Give**, **Accept**, or **Trade** (both ways at once), with Refuse/Decline. Nothing changes hands until you click. NPCs give from their own pack (a reward they don't carry is created); you can only give what you carry; quest items and artifacts are protected.
 
 How it works: the AI adds `[GIVE_ITEM: id, count]` and/or `[REQUEST_ITEM: id, count]`; `trade.py` gives every NPC a short rule section and, when the player's words are about giving or trading, a reminder listing the matching item IDs from both inventories.
+
+## Winning people over
+
+What you say in chat changes an NPC's real disposition toward you, as an alternative to the Persuasion menu, bribes and charm spells. The NPC judges your words as the person they are: character, race, faction, beliefs and memories of you.
+
+- Good arguments, real help and kindness raise it; insults, threats and lies lower it. Small talk and fair trades change nothing, and empty or repeated flattery backfires.
+- At most 20 points can be won per NPC per game day, and gains shrink near 100. Losses have no limit.
+- Speechcraft and Personality change the result by up to 25%, and winning someone over trains Speechcraft.
+- `.env`: `DISPOSITION_STRENGTH` (default 1; 0 turns it off, up to 3) and `DISPOSITION_DAILY_MAX` (default 20).
+
+How it works: the AI ends each reply with a hidden `[DISPOSITION: n]` from -10 to 10; if it leaves the tag out, one small extra call asks for the number. `disposition.py` turns the score into points, and `sent_disposition.lua` (global) applies them to the NPC's base disposition, keeps the daily limit in your save, and makes sure vanilla persuasion in the same conversation isn't counted twice.
 
 ## Followers
 
@@ -165,6 +189,8 @@ Living Morrowind/          the mod (this folder is what goes in MO2's mods/)
   landmass.py                   land profiles, location resolver, prompt rewriting
   landmass_autobuild.py         keeps landmass_map.json in sync with the load order
   chat_layout.py                docks the chat bar to the saved dialogue window
+  disposition.py                chat that changes disposition
+  cyrodiil_world.py             support for the Cyrodiil mod
   paths.py                      MO2 / OpenMW Player path discovery
   tools/build_landmass_map.py   load-order scanner (also runnable by hand)
   tools/build_chat_plugin.py    rebuilds the Chat topic plugin

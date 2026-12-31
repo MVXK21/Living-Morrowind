@@ -13,6 +13,7 @@ import os
 import threading
 import time
 
+import cyrodiil_world
 import landmass
 import paths
 
@@ -46,7 +47,34 @@ def needs_build(cfg):
     # A map that knows no plugins (built from an empty cfg) is never good enough, and
     # maps from before 1.3.0 lack the quest-giver list the follower system needs
     # (or have the first, too-broad version of it).
-    return _current_signature() != want or _map_plugin_count() == 0 or not _map_has("quest_givers")
+    return _current_signature() != want or _map_plugin_count() == 0 or not _map_has("quest_givers") or _cyrodiil_stale(cfg)
+
+
+_no_cyrodiil_in = None    # cfg signature whose load order has no Cyrodiil mod
+
+
+def _cyrodiil_stale(cfg):
+    """True if the load order has the "Cyrodiil for OpenMW" mod and the map doesn't know it, or
+    knows another version of it (converting again changes the world, not openmw.cfg)."""
+    global _no_cyrodiil_in
+    try:
+        with open(MAP_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f).get("cyrodiil_world")
+    except Exception:
+        return False
+    if data and cyrodiil_world.up_to_date(data):
+        return False
+    st = os.stat(cfg)
+    signature = (os.path.abspath(cfg), st.st_mtime, st.st_size)
+    if _no_cyrodiil_in == signature:
+        return False
+    builder = _load_builder()
+    dirs, content = builder.parse_cfg(cfg)
+    if not any(c.lower() == cyrodiil_world.FILE.lower() for c in content) or \
+            cyrodiil_world.FILE.lower() not in builder.index_data_dirs(dirs):
+        _no_cyrodiil_in = signature      # remember, so this isn't looked up every 30 seconds
+        return False
+    return True
 
 
 def _map_plugin_count():

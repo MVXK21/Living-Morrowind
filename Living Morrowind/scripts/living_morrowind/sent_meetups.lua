@@ -13,11 +13,13 @@
 --   inside  just inside a building, where the player appears entering it
 --   outside outside a wilderness site's entrance, where the player appears leaving it
 --   here    where the player stood when they asked
+--   spot    a place in the "Cyrodiil for OpenMW" mod; the daemon sends where to stand
 
 local world    = require('openmw.world')
 local types    = require('openmw.types')
 local util     = require('openmw.util')
 local core     = require('openmw.core')
+local lmWorld  = require('scripts.living_morrowind.lm_world')
 
 local FOLLOWER_SCRIPT = "scripts/living_morrowind/lm_follower.lua"
 local CELL_SIZE       = 8192
@@ -93,19 +95,7 @@ local function pushState()
 end
 
 local function homeOf(actor)
-    local cell = actor.cell
-    return {
-        cellName   = cell.isExterior and "" or cell.name,
-        isExterior = cell.isExterior,
-        position   = actor.position,
-        yaw        = actor.rotation:getYaw(),
-    }
-end
-
-local function samePlace(cellA, cellNameB, isExteriorB)
-    if not cellA then return false end
-    if cellA.isExterior and isExteriorB then return true end
-    return (not cellA.isExterior) and (not isExteriorB) and string.lower(cellA.name or "") == string.lower(cellNameB or "")
+    return lmWorld.ref(actor.cell, actor.position, actor.rotation:getYaw())
 end
 
 -- Is the player near this actor (same cell, within dist)?
@@ -113,10 +103,21 @@ local function playerNear(actor, dist)
     local p = getPlayer()
     if not p or not actor or not actor.cell or not p.cell then return false end
     local ok, near = pcall(function()
-        if not actor.cell:isInSameSpace(p) then return false end
+        if not actor.cell:isInSameSpace(p) or lmWorld.walledOff(actor, p) then return false end
         return (actor.position - p.position):length() < dist
     end)
     return ok and near
+end
+
+-- The Cyrodiil mod lets the people of the Imperial City rest (disabled) while the player can't see
+-- into their district, and wakes them in time. Someone resting at their spot is just waiting there.
+local function resting(actor)
+    if actor.enabled ~= false then return false end
+    local part = lmWorld.district(actor.cell, actor.position)
+    if not part or part == "outside" then return false end
+    local p = getPlayer()
+    if not p or not p.cell then return true end
+    return not lmWorld.sameSpace(p.cell, actor.cell) or lmWorld.walledOff(actor, p)
 end
 
 local function forget(a, why)
@@ -223,8 +224,27 @@ local function cellNamed(name)
     return cell
 end
 
+-- The spots in a "spot" message: where to wait first, then places to walk up from.
+local function cyrodiilSpots(list)
+    local spots = {}
+    for _, text in ipairs(list or {}) do
+        local num, position, yaw, ground = lmWorld.parseSpot(util.vector3, text)
+        local cell = nil
+        if num then
+            pcall(function() cell = world.getCellById(core.getFormId("CyrodiilWorld.esm", num)) end)
+        end
+        if cell then
+            local spot = lmWorld.ref(cell, position, yaw)
+            spot.ground = ground or nil
+            spots[#spots + 1] = spot
+        end
+    end
+    return spots
+end
+
 local function resolveSpot(a)
     if a.spot then return a.spot end
+    if a.kind == "spot" then return cyrodiilSpots(a.cells)[1] end
     if a.kind == "town" and a.gx then
         return townCentre(a.gx, a.gy)
     end
@@ -244,16 +264,27 @@ local function resolveSpot(a)
 end
 
 -- Somewhere near the spot that the player can't see, to walk up from.
-local function approachFor(spot, p)
+local function approachFor(spot, p, a)
     if not p or not p.cell then return spot end
+    if lmWorld.refKey(spot):sub(1, 4) == "cyr:" then
+        -- No path grids there. In a city, take a doorway out of the player's sight; anywhere
+        -- else the spot is a doorway itself, so stepping out of it looks right.
+        if not lmWorld.at(p.cell, spot) or (p.position - spot.position):length() > 4500 then return spot end
+        local best, bestDist = spot, math.huge
+        for i, from in ipairs(a.kind == "spot" and cyrodiilSpots(a.cells) or {}) do
+            local toSpot = (from.position - spot.position):length()
+            if i > 1 and (from.position - p.position):length() > 1800 and toSpot < bestDist then best, bestDist = from, toSpot end
+        end
+        return best
+    end
     if not spot.isExterior then
-        if samePlace(p.cell, spot.cellName, false) then
+        if lmWorld.at(p.cell, spot) then
             local cell = cellNamed(spot.cellName)
             return (cell and entryPoint(cell)) or spot
         end
         return spot
     end
-    if not p.cell.isExterior or (p.position - spot.position):length() > 4500 then return spot end
+    if not lmWorld.at(p.cell, spot) or (p.position - spot.position):length() > 4500 then return spot end
     local gx, gy = math.floor(spot.position.x / CELL_SIZE), math.floor(spot.position.y / CELL_SIZE)
     local best, bestDist = nil, math.huge
     for dx = -1, 1 do
@@ -271,7 +302,9 @@ end
 
 local function put(actor, spot)
     pcall(function()
-        actor:teleport(spot.cellName or "", spot.position,
+        local cell = lmWorld.cellOf(world, spot)
+        if not cell then return end
+        actor:teleport(cell, spot.position,
                        { rotation = util.transform.rotateZ(spot.yaw or 0), onGround = spot.ground and true or false })
     end)
 end
@@ -292,7 +325,7 @@ local function arrive(a)
         return
     end
     a.spot = spot
-    put(a.actor, approachFor(spot, getPlayer()))
+    put(a.actor, approachFor(spot, getPlayer(), a))
     a.actor:sendEvent("LMF_SetMode", { mode = "meet", owner = "meet", spot = spot })
     a.phase = "waiting"
     a.apart = 0
@@ -367,7 +400,7 @@ local function upkeep(step)
                 finish(a)
             elseif a.spot then
                 -- Another mod disabled or moved them (schedules): put them back while nobody watches.
-                local moved = (actor.enabled == false) or not samePlace(actor.cell, a.spot.cellName, a.spot.isExterior)
+                local moved = (actor.enabled == false and not resting(actor)) or not lmWorld.at(actor.cell, a.spot)
                     or (actor.position - a.spot.position):length() > 6000
                 if moved and not playerNear(actor, SEE_DIST) then
                     put(actor, a.spot)
@@ -393,6 +426,7 @@ local function split(s, sep)
 end
 
 local function realLabel(kind, cells, fallback)
+    if kind == "spot" then return fallback end
     local cell = cells and cells[1] and cellNamed(cells[1])
     if not cell or not cell.name or cell.name == "" then return fallback end
     if kind == "outside" then return (cell.name:match("^([^,]+)") or cell.name) end
@@ -415,9 +449,8 @@ local function schedule(actor, f, homeOverride, rejoin)
         local p = getPlayer()
         if not p then return end
         local cell = p.cell
-        a.spot = { cellName = cell.isExterior and "" or cell.name, isExterior = cell.isExterior,
-                   position = p.position, yaw = p.rotation:getYaw() }
-        a.label = cell.isExterior and ((cell.name ~= "" and cell.name) or "the spot where you asked") or cell.name
+        a.spot = lmWorld.ref(cell, p.position, p.rotation:getYaw())
+        a.label = cell.isExterior and (((cell.name or "") ~= "" and cell.name) or "the spot where you asked") or cell.name
         if a.label == "" or not a.label then a.label = "the spot where you asked" end
     end
     if not a.time or not a.untilTime then return end

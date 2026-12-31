@@ -17,6 +17,8 @@ import json
 import os
 import re
 
+import cyrodiil_world
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 LORE_DIR = os.path.join(HERE, "lore")
 EXPERTISE_FILE = "expertise.json"
@@ -79,7 +81,7 @@ class Profile:
     """Who is speaking: built from the game's target data and the location."""
 
     def __init__(self, race="", class_name="", factions=None, skills=None, major_skills=None,
-                 minor_skills=None, landmass="", places=None, narrator=False):
+                 minor_skills=None, landmass="", places=None, narrator=False, world=""):
         self.race = norm(race)
         self.class_name = norm(class_name)
         # {normalised faction name: (rank, expelled)}
@@ -98,6 +100,8 @@ class Profile:
         # Lower-case names of where they are: cell, town, region.
         self.places = [p.lower() for p in (places or []) if p]
         self.narrator = narrator
+        # "cyrodiil": at home in the land of the "Cyrodiil for OpenMW" mod (see Entry.world).
+        self.world = world or ""
 
     @classmethod
     def from_target(cls, target, location=None):
@@ -106,14 +110,20 @@ class Profile:
         if not factions and target.get("faction") and target.get("faction") != "None":
             factions = [target.get("faction")]
         landmass, places = _location_parts(location)
+        if target.get("home"):
+            # The game says where they are from: they know that place, not the one they are visiting.
+            landmass, places = "cyrodiil", cyrodiil_world.home_places(target, location)
+            location = {"world": "cyrodiil"}
         return cls(race=target.get("race", ""), class_name=target.get("class", ""), factions=factions,
                    skills=target.get("skills"), major_skills=target.get("major_skills"),
-                   minor_skills=target.get("minor_skills"), landmass=landmass, places=places)
+                   minor_skills=target.get("minor_skills"), landmass=landmass, places=places,
+                   world=(location or {}).get("world") if isinstance(location, dict) else "")
 
     @classmethod
     def for_narrator(cls, location=None):
         landmass, places = _location_parts(location)
-        return cls(landmass=landmass, places=places, narrator=True)
+        return cls(landmass=landmass, places=places, narrator=True,
+                   world=(location or {}).get("world") if isinstance(location, dict) else "")
 
     def faction_rank(self, name):
         """(member, rank) for a faction, expelled members counting as outsiders."""
@@ -131,6 +141,8 @@ def _location_parts(location):
     # "Balmora, Council Club" -> also "Balmora"
     if "," in cell:
         places.append(cell.split(",")[0])
+    if location.get("side"):
+        places.append(location["side"])      # Nibenay or Colovia
     return location.get("landmass") or "", [p for p in places if p]
 
 
@@ -254,6 +266,10 @@ class Entry:
         self.always = bool(raw.get("always", False))
         self.quest = raw.get("quest", "")
         self.until = raw.get("until", "")
+        # world: only for people of that world ("cyrodiil"), or only for others ("!cyrodiil").
+        # needs: only if that world is in the load order (news about it, wherever it is heard).
+        self.world = str(raw.get("world", "") or "")
+        self.needs = str(raw.get("needs", "") or "")
         self.source = source
         self.patterns = [re.compile(rf"(?<![\w']){re.escape(k)}(?![\w'])") for k in self.keywords]
 
@@ -331,6 +347,10 @@ class Library:
         if entry.quest and not _quest_reached(entry.quest, quests):
             return False
         if entry.until and _quest_reached(entry.until, quests, any_of=True):
+            return False
+        if entry.world and (entry.world.lstrip("!") == profile.world) == entry.world.startswith("!"):
+            return False
+        if entry.needs == "cyrodiil" and not cyrodiil_world.installed() and profile.world != "cyrodiil":
             return False
         belongs = self._belongs(entry, profile)
         if profile.narrator:

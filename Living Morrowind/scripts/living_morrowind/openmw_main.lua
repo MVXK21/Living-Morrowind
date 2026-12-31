@@ -493,6 +493,10 @@ sendAIRequest = function(promptText, isSystemMsg)
                 if meetup and targetNPC then
                     core.sendGlobalEvent("LMM_Command", { actor = targetNPC, spec = meetup })
                 end
+                local points, daily = sentIPC.extractDisposition(raw)
+                if points and targetNPC then
+                    core.sendGlobalEvent("LMD_Change", { actor = targetNPC, points = points, daily = daily })
+                end
                 currentOfferedItems = filterProtectedItems(sentIPC.extractOfferedItems(raw))
                 currentRequestedItems = filterProtectedItems(sentIPC.extractRequestedItems(raw))
                 local sender = (lastRequestType == "listen_to_conversation") and "OVERHEARD" or (lastRequestType == "describe" and "SCENE" or npcName)
@@ -1925,8 +1929,14 @@ return {
             pcall(sentGuard.onUiModeChanged, data)
             local chatOk, chatErr = pcall(sentChat.onUiModeChanged, data)
             if not chatOk then print("[LIVINGMW_CHAT ERROR] " .. tostring(chatErr)) end
+            if data and data.newMode == nil then core.sendGlobalEvent("LMD_Closed", {}) end
         end,
         DialogueResponse = function(e)
+            -- Disposition (sent_disposition.lua) has to know about vanilla persuasion.
+            if e and e.actor and (e.type == "greeting" or e.type == "topic" or e.type == "persuasion") then
+                core.sendGlobalEvent("LMD_Response", { actor = e.actor,
+                    persuasion = e.type == "persuasion" and tostring(e.recordId):lower() or nil })
+            end
             pcall(function() handleDialogueResponse(e) end)
         end,
         -- Follower system (sent_followers.lua)
@@ -1936,6 +1946,25 @@ return {
         -- Meet-ups (sent_meetups.lua)
         LMM_State = function(data)
             pcall(sentSer.setMeetupStates, data)
+        end,
+        LMD_Changed = function(data)
+            pcall(function()
+                local text
+                if data.limited then
+                    text = string.format("(%s has warmed to you as much as they will for one day.)", data.name)
+                elseif data.change ~= 0 then
+                    text = string.format("(%s's disposition toward you %s by %d.)", data.name,
+                                         data.change > 0 and "rose" or "fell", math.abs(data.change))
+                end
+                if text then sentChat.notice(text, data.actor) end
+            end)
+            -- Winning someone over trains Speechcraft, up to one successful Admire.
+            if (data.gained or 0) > 0 then
+                pcall(function()
+                    I.SkillProgression.skillUsed("speechcraft", {
+                        useType = I.SkillProgression.SKILL_USE_TYPES.Speechcraft_Success, scale = math.min(1, data.gained / 4) })
+                end)
+            end
         end,
         LMF_Notice = function(data)
             pcall(function() require('openmw.ui').showMessage(tostring(data and data.text or "")) end)

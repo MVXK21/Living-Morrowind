@@ -14,5 +14,9 @@ GEMINI_API_KEY=YOUR_GEMINI_API_KEY_HERE
 # FOLLOWER_MAX=3
 # Meet-ups: how many game hours an NPC waits at a meeting place (1-24).
 # MEETUP_WAIT_HOURS=3
+# Disposition: what you say in chat changes how much an NPC likes you. Strength 0 turns this off,
+# 0.5 halves it, 2 doubles it; the daily limit is the most you can win from one NPC per game day.
+# DISPOSITION_STRENGTH=1
+# DISPOSITION_DAILY_MAX=20
 # OPENMW_CFG=C:/path/to/openmw.cfg
 # OPENMW_LOG=C:/path/to/openmw.log

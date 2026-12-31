@@ -22,6 +22,7 @@ local core   = require('openmw.core')
 local nearby = require('openmw.nearby')
 local util   = require('openmw.util')
 local I      = require('openmw.interfaces')
+local lmWorld = require('scripts.living_morrowind.lm_world')
 
 local BOOSTED_HEALTH  = 50000   -- maximum health while recruited
 local HEALTH_FLOOR    = 2000    -- top health back up below this
@@ -54,14 +55,8 @@ local function player()
     return nearby.players and nearby.players[1] or nil
 end
 
-local function samePlace(a, b)
-    if not a or not b then return false end
-    local ok, same = pcall(function()
-        if a.isExterior and b.isExterior then return true end
-        return a.name == b.name and a.isExterior == b.isExterior
-    end)
-    return ok and same
-end
+local samePlace = lmWorld.sameSpace   -- two cells
+local atPlace   = lmWorld.at          -- a cell and a remembered place (home, meeting spot)
 
 -- ── original state ────────────────────────────────────────────────────────
 
@@ -161,7 +156,7 @@ local function exitDoor(skip)
     local best, bestDist, bestReachable = nil, math.huge, false
     pcall(function()
         for _, d in ipairs(nearby.doors) do
-            if types.Door.isTeleport(d) and not (skip and skip[d.id]) then
+            if lmWorld.teleportDoor(d) and not (skip and skip[d.id]) then
                 local dist = (d.position - self.position):length()
                 local ok = reachable(d.position)
                 if (ok and not bestReachable) or (ok == bestReachable and dist < bestDist) then
@@ -214,7 +209,8 @@ end
 local function startWalkAway()
     state.walkingHome, state.walkToDoor, state.attempts, state.triedDoors = false, false, 0, {}
     state.walkStarted = core.getGameTime()
-    if state.purpose ~= "depart" and state.home and samePlace(self.cell, { name = state.home.cellName, isExterior = state.home.isExterior })
+    state.walkKey = lmWorld.key(self.cell)
+    if state.purpose ~= "depart" and state.home and atPlace(self.cell, state.home)
         and state.home.position and (state.home.position - self.position):length() < WALK_HOME_DIST
         and reachable(state.home.position) then
         state.walkingHome = true
@@ -299,7 +295,7 @@ local function keep()
         if not state.health then boostHealth() end
         if busyFighting(pkg) then return end
         local spot = state.spot
-        local away = spot and samePlace(self.cell, { name = spot.cellName, isExterior = spot.isExterior })
+        local away = spot and atPlace(self.cell, spot)
             and (spot.position - self.position):length() > 250
         if away then
             -- Placed nearby out of sight, or pushed off the spot by a fight: walk (back) to it.
@@ -308,6 +304,13 @@ local function keep()
             startWait()
         end
     elseif state.mode == "returning" and not state.reported then
+        -- Moved while walking off (sent home because the player left): the old direction means
+        -- nothing here, so start again from this spot, which is usually home already.
+        local key = lmWorld.key(self.cell)
+        if state.walkKey and (key ~= state.walkKey or (state.lastPos and (self.position - state.lastPos):length() > 3000)) then
+            startWalkAway()
+            return
+        end
         if state.walkingHome and state.home and (state.home.position - self.position):length() < 150 then
             state.reported = true
             report("ReadyToGo", { actor = self.object, walkedHome = true })

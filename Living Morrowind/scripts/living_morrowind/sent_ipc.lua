@@ -110,6 +110,14 @@ function ipc.extractMeetup(json)
     return nil
 end
 
+-- Points the NPC's disposition changes by, and the most that can be won per game day.
+function ipc.extractDisposition(json)
+    if not json then return nil end
+    local points = tonumber(json:match('"disposition_change"%s*:%s*(%-?%d+)'))
+    if not points or points == 0 then return nil end
+    return points, tonumber(json:match('"disposition_daily"%s*:%s*(%d+)'))
+end
+
 function ipc.extractFollowerMax(json)
     return tonumber(json and json:match('"follower_max"%s*:%s*(%d+)'))
 end

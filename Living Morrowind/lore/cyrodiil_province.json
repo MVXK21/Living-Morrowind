@@ -1,0 +1,1575 @@
+{
+  "about": "The whole of Cyrodiil in 3E 427, for the \"Cyrodiil for OpenMW\" mod: the old lore, with jungle and rivers, a mystical Nibenay and a soldierly Colovia. Town contents come from that mod's own cells and dialogue. Kvatch has burned down in a forest fire (entries with \"needs\" or \"world\"). Nothing after 3E 427.",
+  "credit": "Adapted from the Unofficial Elder Scrolls Pages (UESP, https://en.uesp.net), CC BY-SA 2.5, written in our own words. Where sources differ, the first Pocket Guide to the Empire comes before later ones. The outlook on the late Third Era follows Tamriel Rebuilt and Project Tamriel's published notes on their lore. No files from any game or mod are included.",
+  "sources": [
+    "Lore:Pocket Guide to the Empire, 1st Edition/Cyrodiil",
+    "Lore:Cyrodiil",
+    "Lore:Nibenay",
+    "Lore:Colovia",
+    "Lore:Imperial City",
+    "Lore:Uriel Septim VII",
+    "https://www.tamriel-rebuilt.org/about/about-our-lore"
+  ],
+  "entries": [
+    {
+      "id": "cyp-imperial-city-local",
+      "text": "You live in the Imperial City, on the islands of Lake Rumare around the tower of the Palace, joined by bridges and ferries. Its districts are the Market, Talos Plaza, Elven Gardens, Temple, Arena, Arboretum, Prison and Arcane University, with the Waterfront on the lake below. People here like to say there is only one city in the world.",
+      "keywords": [],
+      "known_by": "locals:Imperial City",
+      "depth": "common",
+      "always": true,
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-leyawiin-local",
+      "text": "You live in Leyawiin, on both banks of the Niben just before it reaches Topal Bay, with Blackwood on one side and Elsweyr close on the other. Argonians and Khajiit are met in every street. It is hot and damp, and never dull.",
+      "keywords": [],
+      "known_by": "locals:Leyawiin",
+      "depth": "common",
+      "always": true,
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-bravil-local",
+      "text": "You live in Bravil, a poor, crowded river town of leaning wooden houses and smelly canals on the west bank of the Niben. The rice boats stop here, rooms are cheap, and nobody asks where you came from.",
+      "keywords": [],
+      "known_by": "locals:Bravil",
+      "depth": "common",
+      "always": true,
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-cheydinhal-local",
+      "text": "You live in Cheydinhal, a pretty town of gardens and bridges on a clear river, at the foot of the mountains that part Cyrodiil from Morrowind. Many of its people are Dunmer whose families came over the border.",
+      "keywords": [],
+      "known_by": "locals:Cheydinhal",
+      "depth": "common",
+      "always": true,
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-bruma-local",
+      "text": "You live in Bruma, the highest and coldest city in Cyrodiil, built of stone and timber in the Jerall Mountains. Most people are Nords or have a Nord somewhere in the family, and Skyrim begins behind the next ridge.",
+      "keywords": [],
+      "known_by": "locals:Bruma",
+      "depth": "common",
+      "always": true,
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-chorrol-local",
+      "text": "You live in Chorrol, a quiet, solid Colovian town with a strong wall and a great oak in its square, between the Great Forest and the Colovian Highlands. It trades in timber and stone and has sent soldiers to every emperor there ever was.",
+      "keywords": [],
+      "known_by": "locals:Chorrol",
+      "depth": "common",
+      "always": true,
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-skingrad-local",
+      "text": "You live in Skingrad, the pride of the West Weald: a clean stone town with high bridges on the Gold Road, among vineyards its people call the best in the Empire. The count's castle stands apart on its own hill.",
+      "keywords": [],
+      "known_by": "locals:Skingrad",
+      "depth": "common",
+      "always": true,
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-kvatch-local",
+      "text": "You are one of the survivors of Kvatch, the Colovian fortress town on its high rock above the Gold Road. A forest fire climbed the plateau and burned it down in two nights, a few months ago at the end of the dry season. You live in tents by the gate or in what is left of the chapel, on what the wagons bring.",
+      "keywords": [],
+      "known_by": "locals:Kvatch",
+      "depth": "common",
+      "always": true,
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-anvil-local",
+      "text": "You live in Anvil, the best harbour on the Gold Coast, where the Gold Road ends at the Abecean Sea. Life is fish, trade and the navy, with a lighthouse over the harbour, and the town is full of people who lost their homes in the fire at Kvatch.",
+      "keywords": [],
+      "known_by": "locals:Anvil",
+      "depth": "common",
+      "always": true,
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-nibenay-local",
+      "text": "You are at home in Nibenay, the warm eastern half of Cyrodiil. Rivers are the roads, rice and silk the wealth, and the jungle is never far away. You are used to colour, ceremony, tattoos and any number of cults.",
+      "keywords": [],
+      "known_by": "locals:Nibenay",
+      "depth": "common",
+      "always": true,
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-colovia-local",
+      "text": "You are at home in Colovia, the western half of Cyrodiil: hills, forts, forest and vineyards. Your people are plain, loyal and used to looking after their own, and half the Legion was born here.",
+      "keywords": [],
+      "known_by": "locals:Colovia",
+      "depth": "common",
+      "always": true,
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-jungle",
+      "text": "Most of Cyrodiil is jungle, thickest in the Nibenay Valley and the south. It is cut back every year and every year comes to the door again. It thins out towards the western hills and gives up below the snow of the Jeralls.",
+      "keywords": [
+        "jungle",
+        "jungles",
+        "forest",
+        "trees",
+        "wilderness",
+        "overgrown"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-jungle-abroad",
+      "text": "People who have been to Cyrodiil speak of endless jungle, great rivers, and a golden city on a lake.",
+      "keywords": [
+        "cyrodiil",
+        "jungle",
+        "imperial province",
+        "heartland"
+      ],
+      "known_by": "everyone",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-rivers",
+      "text": "In the east the rivers are the real roads of Cyrodiil. The Niben runs from Lake Rumare past Bravil and Leyawiin to Topal Bay, and rice, silk and people travel on it.",
+      "keywords": [
+        "river",
+        "rivers",
+        "niben",
+        "boat",
+        "boats",
+        "ferry",
+        "ferries",
+        "topal bay",
+        "travel",
+        "road",
+        "roads"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-climate-view",
+      "text": "In the west the year is wet, then dry, and in the dry season the hills burn. In the east it is always hot and always wet. In the north there is snow.",
+      "keywords": [
+        "weather",
+        "climate",
+        "rain",
+        "dry season",
+        "wet season",
+        "summer",
+        "heat",
+        "snow"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-roads",
+      "text": "The great roads all start from the ring around Lake Rumare: the Gold Road to Skingrad, Kvatch and Anvil, the Black Road to Chorrol, the Silver Road north to Bruma, the Blue Road east to Cheydinhal, and the Green Road down the Niben to Bravil and Leyawiin.",
+      "keywords": [
+        "road",
+        "roads",
+        "gold road",
+        "black road",
+        "silver road",
+        "blue road",
+        "green road",
+        "ring road",
+        "way",
+        "travel",
+        "directions"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-road-danger",
+      "text": "Bandits and marauders hold old forts and lonely stretches of road, and the jungle has dangers of its own. Sensible people travel by daylight, in company, or by boat.",
+      "keywords": [
+        "bandit",
+        "bandits",
+        "marauder",
+        "marauders",
+        "danger",
+        "dangerous",
+        "safe",
+        "robbers",
+        "travel"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-east-and-west",
+      "text": "Cyrodiil has two faces. Nibenay in the east is rich, crowded and mystical; Colovia in the west is plain and soldierly. Easterners say they are the soul of the Empire, and westerners say they are its backbone.",
+      "keywords": [
+        "nibenay",
+        "colovia",
+        "east",
+        "west",
+        "nibenese",
+        "colovian",
+        "colovians",
+        "difference"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-nibenese",
+      "text": "The Nibenese love bright clothes, tapestries, tattoos and long ceremony. Merchant families, temple priests, cult leaders and old battlemage houses lead them, and they see something holy in nearly everything.",
+      "keywords": [
+        "nibenese",
+        "nibenean",
+        "nibenay",
+        "tattoo",
+        "tattoos",
+        "customs",
+        "ceremony",
+        "culture",
+        "easterners"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-colovians",
+      "text": "Colovians are plain, hardy and loyal to one another. Their nobles serve as officers in the Legion or the West Navy, live in bare cliff forts, and look a little lost among the colours of the Palace.",
+      "keywords": [
+        "colovian",
+        "colovians",
+        "colovia",
+        "westerners",
+        "nobles",
+        "nobility",
+        "culture",
+        "forts"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-rice",
+      "text": "Rice is the bread of Nibenay. Thousands work the flooded fields after the rains, and cut back the jungle in the other half of the year.",
+      "keywords": [
+        "rice",
+        "food",
+        "farm",
+        "farming",
+        "farmers",
+        "fields",
+        "harvest",
+        "crops",
+        "eat"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-silk",
+      "text": "Nibenese silk is worth more than most things that come up the river, and the finest of it, ancestor silk, is spun by the moth priests.",
+      "keywords": [
+        "silk",
+        "cloth",
+        "textile",
+        "weaving",
+        "trade",
+        "export",
+        "clothes"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-wildlife",
+      "text": "Jungle tigers, crocodiles and river newts live in the east, and wolves, bears and mountain lions in the west and north. Newt scales are made into armour.",
+      "keywords": [
+        "tiger",
+        "tigers",
+        "crocodile",
+        "newt",
+        "newts",
+        "beasts",
+        "animals",
+        "wildlife",
+        "hunting",
+        "hunt",
+        "wolves",
+        "bears"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-river-dragons",
+      "text": "River dragons bathe in the Niben near the Imperial City. They are old, slow and best left alone, and their cousins are on the Empire's banners.",
+      "keywords": [
+        "dragon",
+        "dragons",
+        "river dragon",
+        "river dragons",
+        "banner",
+        "niben"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-morrowind-road",
+      "text": "The old road from Cheydinhal climbs over the mountains to Morrowind under a tunnel of leaves. Ships also sail between the Imperial City Waterfront and Ebonheart.",
+      "keywords": [
+        "morrowind",
+        "border",
+        "ship",
+        "ships",
+        "ebonheart",
+        "waterfront",
+        "captain",
+        "voyage",
+        "passage"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-dunmer-in-cyrodiil",
+      "text": "Dunmer who settle in Cyrodiil mostly do so around Cheydinhal. Some fled ash and Blight, some fled their Houses, and some simply followed trade.",
+      "keywords": [
+        "dunmer",
+        "dark elf",
+        "dark elves",
+        "cheydinhal",
+        "immigrants",
+        "refugees"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-bruma",
+      "text": "Bruma is the cold northern city in the Jerall Mountains, near the border of Skyrim: Nords, snow and mead.",
+      "keywords": [
+        "bruma",
+        "jerall",
+        "jeralls",
+        "mountains",
+        "north",
+        "nords"
+      ],
+      "known_by": [
+        "everyone"
+      ],
+      "depth": "common"
+    },
+    {
+      "id": "cyp-cheydinhal",
+      "text": "Cheydinhal lies east of Lake Rumare below the mountains, close to Morrowind. It is a pretty, proud town where many Dark Elves live.",
+      "keywords": [
+        "cheydinhal",
+        "valus",
+        "east",
+        "dunmer"
+      ],
+      "known_by": [
+        "everyone"
+      ],
+      "depth": "common"
+    },
+    {
+      "id": "cyp-chorrol",
+      "text": "Chorrol is a respectable Colovian town in the north-west, behind the Great Forest, known for timber, stone and soldiers.",
+      "keywords": [
+        "chorrol",
+        "great forest",
+        "highlands"
+      ],
+      "known_by": [
+        "everyone"
+      ],
+      "depth": "common"
+    },
+    {
+      "id": "cyp-skingrad",
+      "text": "Skingrad, on the Gold Road in the West Weald, is famous for its wine, its cheese and a count who is hardly ever seen.",
+      "keywords": [
+        "skingrad",
+        "west weald",
+        "wine",
+        "vineyard",
+        "vineyards",
+        "cheese",
+        "count"
+      ],
+      "known_by": [
+        "everyone"
+      ],
+      "depth": "common"
+    },
+    {
+      "id": "cyp-bravil",
+      "text": "Bravil is a poor river town on the Niben south of the Imperial City. It has a bad name for thieves and skooma.",
+      "keywords": [
+        "bravil",
+        "skooma",
+        "thieves",
+        "niben"
+      ],
+      "known_by": [
+        "everyone"
+      ],
+      "depth": "common"
+    },
+    {
+      "id": "cyp-leyawiin",
+      "text": "Leyawiin is the southernmost city of Cyrodiil, where the Niben reaches Topal Bay, between Elsweyr and the marshes.",
+      "keywords": [
+        "leyawiin",
+        "blackwood",
+        "topal bay",
+        "south",
+        "elsweyr",
+        "black marsh"
+      ],
+      "known_by": [
+        "everyone"
+      ],
+      "depth": "common"
+    },
+    {
+      "id": "cyp-anvil",
+      "text": "Anvil is the western harbour of Cyrodiil, at the end of the Gold Road on the Abecean Sea.",
+      "keywords": [
+        "anvil",
+        "harbour",
+        "harbor",
+        "abecean",
+        "gold coast",
+        "port"
+      ],
+      "known_by": [
+        "land:cyrodiil"
+      ],
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-kvatch-fire",
+      "text": "Kvatch burned down a few months ago. It was one of the summer forest fires, only bigger: the wind drove it up the plateau, and in two nights the town was gone. The survivors live in tents and in the ruined chapel, and every town in the west has taken some in.",
+      "keywords": [
+        "kvatch",
+        "fire",
+        "fires",
+        "burned",
+        "burnt",
+        "news",
+        "rumour",
+        "rumours",
+        "rumor",
+        "rumors",
+        "survivors"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "needs": "cyrodiil"
+    },
+    {
+      "id": "cyp-kvatch-fire-abroad",
+      "text": "Word has come from the west that the town of Kvatch in Cyrodiil burned to the ground in a forest fire this year.",
+      "keywords": [
+        "kvatch",
+        "cyrodiil",
+        "fire",
+        "news"
+      ],
+      "known_by": "everyone",
+      "depth": "common",
+      "needs": "cyrodiil",
+      "world": "!cyrodiil"
+    },
+    {
+      "id": "cyp-kvatch-before",
+      "text": "Before the fire, Kvatch was a proud Colovian fortress town on a rock above the Gold Road, and no army had ever taken it.",
+      "keywords": [
+        "kvatch",
+        "fortress",
+        "plateau",
+        "history"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-kvatch-blame",
+      "text": "Some say the fire at Kvatch was no accident. Others say the hills burn every summer, and that people only want somebody to blame.",
+      "keywords": [
+        "kvatch",
+        "accident",
+        "arson",
+        "blame",
+        "cause",
+        "why"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "needs": "cyrodiil"
+    },
+    {
+      "id": "cyp-kvatch-survivors",
+      "text": "The survivors of Kvatch need bread, blankets and bandages, and masons more than soldiers. The count means to rebuild, and there is no money for it.",
+      "keywords": [
+        "kvatch",
+        "rebuild",
+        "help",
+        "survivors",
+        "count",
+        "tents"
+      ],
+      "known_by": [
+        "locals:Kvatch",
+        "locals:Colovia"
+      ],
+      "depth": "specialist",
+      "needs": "cyrodiil"
+    },
+    {
+      "id": "cyp-blackwood",
+      "text": "Blackwood is the swamp forest east of Leyawiin, on the border of Black Marsh. It looks like land until you step on it, and the Argonians who know the paths charge well for showing them.",
+      "keywords": [
+        "blackwood",
+        "swamp",
+        "marsh",
+        "argonian",
+        "argonians",
+        "black marsh"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-lake-rumare",
+      "text": "Lake Rumare lies in the middle of Cyrodiil, with the islands of the Imperial City in it. The rivers of Nibenay meet there, and ferries cross it from dawn until after dark.",
+      "keywords": [
+        "lake rumare",
+        "rumare",
+        "lake",
+        "ferries",
+        "islands"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-great-forest",
+      "text": "The Great Forest lies west of the Imperial City, between the lake and Chorrol. Away from the road it is wild country, with ruins nobody has mapped.",
+      "keywords": [
+        "great forest",
+        "forest",
+        "woods",
+        "chorrol"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-jeralls",
+      "text": "The Jerall Mountains are the northern border with Skyrim. The passes are closed by snow for much of the year, and trolls live near the top.",
+      "keywords": [
+        "jerall",
+        "jeralls",
+        "mountains",
+        "pass",
+        "passes",
+        "skyrim",
+        "troll",
+        "trolls",
+        "snow"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-valus",
+      "text": "The mountains on the eastern border are called the Velothi Mountains, or the Valus on some maps. Morrowind lies on the other side.",
+      "keywords": [
+        "valus",
+        "velothi mountains",
+        "mountains",
+        "border",
+        "morrowind"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-west-weald",
+      "text": "The West Weald around Skingrad is all vineyards, orchards and low hills. This year people said they could taste the ash of Kvatch in the wine.",
+      "keywords": [
+        "west weald",
+        "weald",
+        "vineyards",
+        "wine",
+        "skingrad"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "needs": "cyrodiil"
+    },
+    {
+      "id": "cyp-gold-coast",
+      "text": "On the Gold Coast it rains for half the year, and in the other half people watch the hills for smoke. Anvil lives from the sea, and pirates live from Anvil.",
+      "keywords": [
+        "gold coast",
+        "coast",
+        "anvil",
+        "abecean",
+        "pirates",
+        "sea"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-highlands",
+      "text": "The Colovian Highlands along the Hammerfell border are herding country: grey forts, stony roads and people who do not talk much.",
+      "keywords": [
+        "colovian highlands",
+        "highlands",
+        "hammerfell",
+        "hills",
+        "forts"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-ic-inns",
+      "text": "For a meal in the Imperial City there are Luther Broad's Boarding House, the All-Saints Inn, the Feed Bag, the Foaming Flask, and the King and Queen Tavern; most of them let rooms. The Bloated Float is an inn on an old ship at the Waterfront.",
+      "keywords": [
+        "inn",
+        "inns",
+        "tavern",
+        "taverns",
+        "room",
+        "rooms",
+        "bed",
+        "food",
+        "drink",
+        "eat",
+        "sleep",
+        "bloated float",
+        "waterfront"
+      ],
+      "known_by": "locals:Imperial City",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-ic-shops",
+      "text": "Most shops are in the Market District: A Fighting Chance, Slash 'N Smash and Stonewall Shields for arms, the Gilded Carafe and the Main Ingredient for potions, First Edition for books, Divine Elegance for clothes, the Mystic Emporium for magic, and Three Brothers or the Copious Coinpurse for everything else.",
+      "keywords": [
+        "shop",
+        "shops",
+        "market",
+        "market district",
+        "buy",
+        "sell",
+        "weapons",
+        "armour",
+        "armor",
+        "potions",
+        "books",
+        "clothes",
+        "merchant",
+        "merchants"
+      ],
+      "known_by": "locals:Imperial City",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-ic-districts",
+      "text": "Talos Plaza is where most travellers come in, the Elven Gardens and the Temple District are where people live, the Arena has blood and betting, the Arboretum has statues of the Divines, and the Waterfront has ships, shacks and light fingers.",
+      "keywords": [
+        "district",
+        "districts",
+        "talos plaza",
+        "elven gardens",
+        "temple district",
+        "arboretum",
+        "arena",
+        "waterfront",
+        "prison",
+        "where",
+        "way"
+      ],
+      "known_by": "locals:Imperial City",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-ic-arena",
+      "text": "The Arena is the only one in Cyrodiil. People bet on the Blue Team or the Yellow Team and argue about it for the rest of the week.",
+      "keywords": [
+        "arena",
+        "gladiator",
+        "gladiators",
+        "bet",
+        "bets",
+        "betting",
+        "fight",
+        "fights",
+        "blue team",
+        "yellow team"
+      ],
+      "known_by": "locals:Imperial City",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-ic-waterfront",
+      "text": "The Waterfront lies outside the walls. Sailors, dockers and poor families live there, and the ship for Ebonheart leaves from its jetty.",
+      "keywords": [
+        "waterfront",
+        "docks",
+        "dock",
+        "harbour",
+        "harbor",
+        "ship",
+        "ships",
+        "sailors",
+        "poor"
+      ],
+      "known_by": "locals:Imperial City",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-leyawiin-town",
+      "text": "Leyawiin's inns are the Five Claws Lodge and the Three Sisters' Inn. The Dividing Line sells arms, Southern Books sells books, and Best Goods and Guarantees sells everything else. The great chapel is Zenithar's.",
+      "keywords": [
+        "inn",
+        "inns",
+        "tavern",
+        "shop",
+        "shops",
+        "room",
+        "buy",
+        "sell",
+        "five claws",
+        "three sisters",
+        "chapel",
+        "zenithar",
+        "food",
+        "drink"
+      ],
+      "known_by": "locals:Leyawiin",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-bravil-town",
+      "text": "Bravil's inns are Silverhome on the Water and the Lonely Suitor Lodge. The Archer's Paradox sells bows, A Warlock's Luck sells potions, and the Fair Deal sells whatever came off the last boat. The chapel is Mara's.",
+      "keywords": [
+        "inn",
+        "inns",
+        "tavern",
+        "shop",
+        "shops",
+        "room",
+        "buy",
+        "sell",
+        "silverhome",
+        "lonely suitor",
+        "chapel",
+        "mara",
+        "food",
+        "drink"
+      ],
+      "known_by": "locals:Bravil",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-bravil-lady",
+      "text": "The statue in the middle of Bravil is the Lucky Old Lady. People touch it for luck, and in Bravil you take the luck you can get.",
+      "keywords": [
+        "lucky old lady",
+        "statue",
+        "luck",
+        "lucky"
+      ],
+      "known_by": "locals:Bravil",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-cheydinhal-town",
+      "text": "Cheydinhal's inns are the Cheydinhal Bridge Inn and Newlands Lodge. The March Rider sells arms, Mach-Na's sells books, Willow Bank sells potions, and Borba's sells general goods. The great chapel is Arkay's.",
+      "keywords": [
+        "inn",
+        "inns",
+        "tavern",
+        "shop",
+        "shops",
+        "room",
+        "buy",
+        "sell",
+        "newlands",
+        "bridge inn",
+        "chapel",
+        "arkay",
+        "food",
+        "drink"
+      ],
+      "known_by": "locals:Cheydinhal",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-bruma-town",
+      "text": "Bruma's inns are the Jerall View Inn and Olav's Tap and Tack. Hammer and Axe and Nord Winds sell arms, and Novaroma sells general goods. The great chapel is dedicated to Talos.",
+      "keywords": [
+        "inn",
+        "inns",
+        "tavern",
+        "shop",
+        "shops",
+        "room",
+        "buy",
+        "sell",
+        "jerall view",
+        "olav",
+        "tap and tack",
+        "chapel",
+        "talos",
+        "food",
+        "drink"
+      ],
+      "known_by": "locals:Bruma",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-chorrol-town",
+      "text": "Chorrol's inns are the Grey Mare, which is cheap, and the Oak and Crosier, which is not. Fire and Steel sells arms, Renoit's sells books, and Northern Goods and Trade sells the rest. The chapel is Stendarr's, and Weynon Priory lies just outside the walls.",
+      "keywords": [
+        "inn",
+        "inns",
+        "tavern",
+        "shop",
+        "shops",
+        "room",
+        "buy",
+        "sell",
+        "grey mare",
+        "oak and crosier",
+        "chapel",
+        "stendarr",
+        "weynon priory",
+        "food",
+        "drink"
+      ],
+      "known_by": "locals:Chorrol",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-skingrad-town",
+      "text": "Skingrad's inns are the Two Sisters Lodge and the West Weald Inn. Hammer and Tongs sells arms, All Things Alchemical sells potions, and Colovian Traders sells general goods. The great chapel is dedicated to Julianos.",
+      "keywords": [
+        "inn",
+        "inns",
+        "tavern",
+        "shop",
+        "shops",
+        "room",
+        "buy",
+        "sell",
+        "two sisters",
+        "west weald inn",
+        "chapel",
+        "julianos",
+        "food",
+        "drink"
+      ],
+      "known_by": "locals:Skingrad",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-skingrad-count",
+      "text": "The count of Skingrad is a private man. There are lights in his castle all night, he runs the town well, and people leave it at that.",
+      "keywords": [
+        "count",
+        "castle",
+        "ruler",
+        "lights",
+        "private",
+        "rules"
+      ],
+      "known_by": "locals:Skingrad",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-anvil-town",
+      "text": "In Anvil people eat and sleep at the Count's Arms. Morvayn's Peacemakers sells arms, and Lelles' Quality Merchandise sells whatever the ships bring. The chapel is Dibella's.",
+      "keywords": [
+        "inn",
+        "inns",
+        "tavern",
+        "shop",
+        "shops",
+        "room",
+        "buy",
+        "sell",
+        "count's arms",
+        "chapel",
+        "dibella",
+        "food",
+        "drink"
+      ],
+      "known_by": "locals:Anvil",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-kvatch-town",
+      "text": "The chapel of Akatosh is the only building in Kvatch that still has most of a roof. The shops are under the rubble, and for anything but bread you must go to Skingrad or Anvil.",
+      "keywords": [
+        "chapel",
+        "akatosh",
+        "shop",
+        "shops",
+        "inn",
+        "buy",
+        "food",
+        "rubble"
+      ],
+      "known_by": "locals:Kvatch",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-villages",
+      "text": "Between the towns there are villages like Weye, Aleswell, Pell's Gate, Water's Edge, Border Watch, Harlun's Watch, Brindle Home, Bleaker's Way and Hackdirt, and a few lonely farms.",
+      "keywords": [
+        "village",
+        "villages",
+        "hamlet",
+        "farm",
+        "farms",
+        "weye",
+        "aleswell",
+        "pell's gate",
+        "water's edge",
+        "border watch",
+        "harlun's watch",
+        "brindle home",
+        "bleaker's way"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-road-inns",
+      "text": "Inns stand along the roads for those caught out after dark: the Wawnet Inn at Weye, the Roxey Inn on the lake, the Faregyl Inn and the Inn of Ill Omen on the way south, the Imperial Bridge Inn, the Drunken Dragon near Leyawiin, and the Gottshaw and Brina Cross inns in the west.",
+      "keywords": [
+        "inn",
+        "inns",
+        "road",
+        "travel",
+        "roxey",
+        "wawnet",
+        "faregyl",
+        "ill omen",
+        "drunken dragon",
+        "gottshaw",
+        "brina cross",
+        "imperial bridge"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-hackdirt",
+      "text": "Hackdirt, south of Chorrol, is a village where strangers are not wanted. People from Chorrol do not go there and do not say why.",
+      "keywords": [
+        "hackdirt",
+        "village",
+        "strange"
+      ],
+      "known_by": [
+        "locals:Chorrol",
+        "locals:Colovia"
+      ],
+      "depth": "specialist",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-weynon",
+      "text": "Weynon Priory near Chorrol is a small, quiet house of monks with a chapel, a farm and a stable.",
+      "keywords": [
+        "weynon",
+        "weynon priory",
+        "priory",
+        "monks",
+        "monk"
+      ],
+      "known_by": [
+        "locals:Chorrol",
+        "locals:Colovia"
+      ],
+      "depth": "specialist",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-moth-temple",
+      "text": "The Temple of the Ancestor Moths stands in the hills east of the Imperial City. Its monks tend the moths and read things that cost them their sight.",
+      "keywords": [
+        "temple of the ancestor moths",
+        "moth temple",
+        "monks",
+        "blind",
+        "moth priests",
+        "moths"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "specialist",
+      "area": "religion",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-ancestor-moth",
+      "text": "The Cult of the Ancestor Moth holds that small grey moths carry the voices of the dead. Their silk is woven into cloth inscribed with a family's line, and when you walk in it you can hear your ancestors sing.",
+      "keywords": [
+        "ancestor moth",
+        "moth",
+        "moths",
+        "moth priest",
+        "moth priests",
+        "cult",
+        "silk",
+        "ancestors",
+        "ancestor"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-moth-monks",
+      "text": "The highest moth monks wear the living moths on their skin, drawn by bark dust and a chant that must never stop. When one of them breaks off to speak, the moths burst away, and they settle again when the chant goes on.",
+      "keywords": [
+        "moth priest",
+        "moth priests",
+        "monk",
+        "monks",
+        "moths",
+        "chant",
+        "bark"
+      ],
+      "known_by": [
+        "locals:Nibenay",
+        "land:cyrodiil"
+      ],
+      "depth": "specialist",
+      "area": "religion"
+    },
+    {
+      "id": "cyp-cults",
+      "text": "Nibenay has a cult for every taste, a thousand and eight by the old saying: the Ancestor Moth, the Heroes, Tiber Septim, Emperor Zero and many whose names only their own street knows. Nobody minds if you follow three.",
+      "keywords": [
+        "cult",
+        "cults",
+        "heroes",
+        "emperor zero",
+        "worship",
+        "gods",
+        "faith",
+        "religion",
+        "prayer"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-cults-west",
+      "text": "Westerners keep to the Divines and find the cults of the east strange, though harmless enough.",
+      "keywords": [
+        "cult",
+        "cults",
+        "east",
+        "nibenese",
+        "religion"
+      ],
+      "known_by": "locals:Colovia",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-eight-and-one",
+      "text": "There were eight Divines, and since Tiber Septim there are nine. Colovia kept them through all the years when the east followed other priests.",
+      "keywords": [
+        "divines",
+        "nine",
+        "eight",
+        "nine divines",
+        "eight divines",
+        "talos",
+        "tiber septim",
+        "gods",
+        "religion",
+        "chapel",
+        "chapels"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-emperor-zero",
+      "text": "Emperor Zero is Cuhlecain, the Colovian king who took the Imperial City and made Talos his general. His cult honours him mostly for knowing whom to choose.",
+      "keywords": [
+        "emperor zero",
+        "cuhlecain",
+        "talos",
+        "cult"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "specialist",
+      "area": "history"
+    },
+    {
+      "id": "cyp-paper-skiffs",
+      "text": "In Nibenay the dead go down the river on a small paper skiff with a candle in it.",
+      "keywords": [
+        "funeral",
+        "funerals",
+        "dead",
+        "death",
+        "burial",
+        "skiff",
+        "river",
+        "candle"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-necromancy",
+      "text": "Necromancy is lawful in the Empire, so long as the dead were come by honestly. That does not make necromancers welcome neighbours, and the ones who live in ruins rarely bother with the law.",
+      "keywords": [
+        "necromancy",
+        "necromancer",
+        "necromancers",
+        "undead",
+        "dead",
+        "bones",
+        "law"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-alessian-order",
+      "text": "The Alessian Order once ruled the east in the name of a single unknowable god and told people what they might eat, wear and pray. It tore itself apart in the War of Righteousness.",
+      "keywords": [
+        "alessian order",
+        "alessians",
+        "marukh",
+        "single god",
+        "war of righteousness",
+        "priesthood"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "specialist",
+      "area": "history"
+    },
+    {
+      "id": "cyp-meat-rules",
+      "text": "Some eastern cults still forbid one kind of meat or another, a habit left from the old Alessian laws. A polite guest asks before unwrapping a lunch.",
+      "keywords": [
+        "meat",
+        "food",
+        "forbidden",
+        "cult",
+        "cults",
+        "eat",
+        "eating"
+      ],
+      "known_by": "locals:Nibenay",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-sancre-tor",
+      "text": "Sancre Tor is a ruined fortress in the Colovian hills, where Tiber Septim won the north when he was still General Talos. People who go looking for relics there do not always come back.",
+      "keywords": [
+        "sancre tor",
+        "talos",
+        "battle",
+        "ruin",
+        "fortress",
+        "relics"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-talos-voice",
+      "text": "General Talos had studied in Skyrim, and his shout could rout an army. An assassin cut his throat, and from then on he commanded in a whisper, under the name of Tiber Septim.",
+      "keywords": [
+        "talos",
+        "tiber septim",
+        "voice",
+        "thu'um",
+        "shout",
+        "assassin",
+        "witchman",
+        "whisper"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "specialist",
+      "area": "history"
+    },
+    {
+      "id": "cyp-bendu-olo",
+      "text": "Bendu Olo, the Colovian king of Anvil, led the All Flags Navy against the slug folk of Thras after their plague had killed half of Tamriel. Anvil still talks about it.",
+      "keywords": [
+        "bendu olo",
+        "all flags navy",
+        "thras",
+        "sload",
+        "plague",
+        "anvil",
+        "navy"
+      ],
+      "known_by": [
+        "locals:Anvil",
+        "locals:Colovia",
+        "land:cyrodiil"
+      ],
+      "depth": "specialist",
+      "area": "history"
+    },
+    {
+      "id": "cyp-reman",
+      "text": "Reman, a son of the west, brought east and west together to stop the Akaviri at Pale Pass, and then hired the enemies he had beaten. His line ruled for two hundred years, until the Morag Tong ended it.",
+      "keywords": [
+        "reman",
+        "akaviri",
+        "pale pass",
+        "second empire",
+        "morag tong",
+        "dynasty"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "specialist",
+      "area": "history"
+    },
+    {
+      "id": "cyp-akaviri",
+      "text": "The Akaviri came over the sea to conquer Tamriel long ago, lost, and stayed to serve. The dragon banners, the long curved swords and the scale armour of the Empire all come from them, and a few old families still carry their names.",
+      "keywords": [
+        "akaviri",
+        "akavir",
+        "dragon banner",
+        "katana",
+        "daikatana",
+        "blades",
+        "scale armour",
+        "snake"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-akaviri-bruma",
+      "text": "The kings of old beat the Akaviri up in Pale Pass, not far from Bruma, and people there have been telling the story ever since.",
+      "keywords": [
+        "akaviri",
+        "pale pass",
+        "reman",
+        "battle",
+        "pass"
+      ],
+      "known_by": [
+        "locals:Bruma"
+      ],
+      "depth": "common"
+    },
+    {
+      "id": "cyp-battlemages",
+      "text": "Battlemages were born in Nibenay. Elven raids taught the valley's soldiers to fight with spells, and for a time the battlemage houses ruled the east.",
+      "keywords": [
+        "battlemage",
+        "battlemages",
+        "magic",
+        "war",
+        "nobles"
+      ],
+      "known_by": [
+        "locals:Nibenay",
+        "land:cyrodiil"
+      ],
+      "depth": "specialist",
+      "area": "magic"
+    },
+    {
+      "id": "cyp-colovian-estates",
+      "text": "When the throne is weak, Colovia looks after itself until it is strong again. Once the west even ruled itself, as the Colovian Estates.",
+      "keywords": [
+        "colovian estates",
+        "estates",
+        "independence",
+        "throne",
+        "loyal",
+        "loyalty"
+      ],
+      "known_by": [
+        "locals:Colovia",
+        "land:cyrodiil"
+      ],
+      "depth": "specialist",
+      "area": "history"
+    },
+    {
+      "id": "cyp-ayleid-ruins",
+      "text": "White Ayleid ruins stand half swallowed by the jungle everywhere in Cyrodiil. The elves who built them kept human slaves. Treasure hunters go in, and so do necromancers and worse.",
+      "keywords": [
+        "ayleid",
+        "ayleids",
+        "ruin",
+        "ruins",
+        "elves",
+        "white stone",
+        "treasure",
+        "welkynd"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-white-gold",
+      "text": "The tower of the Palace is far older than the Empire. The Ayleids built it, and the city grew around it after Alessia's slaves had won.",
+      "keywords": [
+        "white-gold tower",
+        "white gold",
+        "tower",
+        "palace",
+        "ayleid",
+        "ayleids",
+        "alessia"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "specialist",
+      "area": "history"
+    },
+    {
+      "id": "cyp-emperor",
+      "text": "Uriel Septim, the seventh of that name, has worn the Red Diamond for close to sixty years. He is old and is seldom seen now, and people worry about what comes after him.",
+      "keywords": [
+        "emperor",
+        "uriel",
+        "uriel septim",
+        "red diamond",
+        "throne",
+        "old",
+        "health",
+        "palace"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-heirs",
+      "text": "There is ugly gossip about the Emperor's sons: that they are not his sons at all, but things put in their place while he was away. It is said in kitchens and never near a guard.",
+      "keywords": [
+        "heir",
+        "heirs",
+        "son",
+        "sons",
+        "prince",
+        "princes",
+        "geldall",
+        "succession",
+        "gossip",
+        "rumour",
+        "rumours",
+        "rumor",
+        "rumors"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-tharn",
+      "text": "Some years of this Emperor's reign were not his own. His battlemage Jagar Tharn shut him away and ruled wearing his face, and many people say the Emperor who came back was a tired man.",
+      "keywords": [
+        "jagar tharn",
+        "tharn",
+        "simulacrum",
+        "impostor",
+        "emperor",
+        "battlemage"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "specialist",
+      "area": "history"
+    },
+    {
+      "id": "cyp-green-emperor-way",
+      "text": "On Green Emperor Way, by the Palace, the hedges are grown into the heads of past emperors, and they are said to give the living one advice in birdsong.",
+      "keywords": [
+        "green emperor way",
+        "garden",
+        "gardens",
+        "hedge",
+        "hedges",
+        "topiary",
+        "palace",
+        "heads"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-counts",
+      "text": "Each city has a count or countess in its castle, who keeps the peace in the Emperor's name. How well depends on the count.",
+      "keywords": [
+        "count",
+        "counts",
+        "countess",
+        "castle",
+        "castles",
+        "ruler",
+        "rules",
+        "who rules",
+        "lord",
+        "nobles"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-times",
+      "text": "People feel the Empire is getting tired. Taxes come sooner, patrols come later, and every small lord is counting his friends.",
+      "keywords": [
+        "empire",
+        "times",
+        "taxes",
+        "tax",
+        "decline",
+        "trouble",
+        "politics",
+        "future",
+        "council",
+        "elder council"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-legion-recruits",
+      "text": "Legion recruiters are out again, in Colovia above all. Everybody says it is for the border posts, and nobody says which border.",
+      "keywords": [
+        "legion",
+        "recruiter",
+        "recruiters",
+        "soldier",
+        "soldiers",
+        "war",
+        "border",
+        "army"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-guards-law",
+      "text": "The law is simple in Cyrodiil: pay the fine and give back what you took, or sit it out in a cell. Those who run are not asked twice.",
+      "keywords": [
+        "law",
+        "guard",
+        "guards",
+        "fine",
+        "fines",
+        "crime",
+        "jail",
+        "prison",
+        "theft",
+        "bounty"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-thieves",
+      "text": "Officially there is no Thieves Guild in Cyrodiil. The watch announces it every year, right after counting what is missing.",
+      "keywords": [
+        "thieves guild",
+        "thieves",
+        "thief",
+        "steal",
+        "stolen"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-guild-guides",
+      "text": "The heads of the Mages Guild halls will send a traveller to any other hall in Cyrodiil for a fee.",
+      "keywords": [
+        "mages guild",
+        "teleport",
+        "teleportation",
+        "travel",
+        "guild guide",
+        "transport"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "world": "cyrodiil"
+    },
+    {
+      "id": "cyp-arcane-university",
+      "text": "The Arcane University in the Imperial City is the Mages Guild's great school. Its gates open for members and hardly ever for anyone else.",
+      "keywords": [
+        "arcane university",
+        "university",
+        "mages guild",
+        "mages",
+        "study",
+        "scholars"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common"
+    },
+    {
+      "id": "cyp-divine-intervention",
+      "text": "In Cyrodiil a prayer of Divine Intervention brings you to the nearest city's temple. Almsivi does not answer here.",
+      "keywords": [
+        "divine intervention",
+        "intervention",
+        "almsivi",
+        "spell",
+        "scroll",
+        "teleport"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "world": "cyrodiil"
+    }
+  ]
+}

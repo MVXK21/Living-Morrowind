@@ -487,6 +487,11 @@ local function deliverReply(req, raw, allowOffers)
     if meetup and req.actor then
         core.sendGlobalEvent("LMM_Command", { actor = req.actor, spec = meetup })
     end
+    -- Their opinion of the player changed (sent_disposition.lua).
+    if deps.ipc.extractDisposition and req.actor then
+        local points, daily = deps.ipc.extractDisposition(raw)
+        if points then core.sendGlobalEvent("LMD_Change", { actor = req.actor, points = points, daily = daily }) end
+    end
     if allowOffers and not req.detached then
         offered = deps.filterItems(deps.ipc.extractOfferedItems(raw))
         requested = deps.filterItems(deps.ipc.extractRequestedItems(raw))
@@ -520,6 +525,12 @@ function chat.ensureTopic()
         missingTopicWarned = true
         print("[LIVINGMW_CHAT WARNING] Chat topic unavailable; enable living_morrowind_chat.esp. " .. tostring(err))
     end
+end
+
+-- A line about the conversation that isn't speech: into the dialogue history while talking to
+-- this NPC, a message box otherwise.
+function chat.notice(text, actor)
+    deliver(text, not (active and sameActor(sessionActor, actor)))
 end
 
 function chat.reset()
