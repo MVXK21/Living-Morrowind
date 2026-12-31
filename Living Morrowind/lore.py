@@ -81,7 +81,7 @@ class Profile:
     """Who is speaking: built from the game's target data and the location."""
 
     def __init__(self, race="", class_name="", factions=None, skills=None, major_skills=None,
-                 minor_skills=None, landmass="", places=None, narrator=False, world=""):
+                 minor_skills=None, landmass="", places=None, narrator=False, world="", hears=1, close=False):
         self.race = norm(race)
         self.class_name = norm(class_name)
         # {normalised faction name: (rank, expelled)}
@@ -102,6 +102,19 @@ class Profile:
         self.narrator = narrator
         # "cyrodiil": at home in the land of the "Cyrodiil for OpenMW" mod (see Entry.world).
         self.world = world or ""
+        # News of the Emperor's death (Cyrodiil mod): known from this stage on; close: of the council or a companion.
+        self.hears, self.close = hears, close
+
+    def heard(self, quests):
+        """The journal stages as this person knows them: without news that hasn't reached them."""
+        if not isinstance(quests, dict) or not quests.get(cyrodiil_world.EMPEROR_DEAD):
+            return quests
+        try:
+            if int(quests[cyrodiil_world.EMPEROR_DEAD]) >= self.hears:
+                return quests
+        except (TypeError, ValueError):
+            pass
+        return {k: v for k, v in quests.items() if k != cyrodiil_world.EMPEROR_DEAD}
 
     @classmethod
     def from_target(cls, target, location=None):
@@ -110,6 +123,7 @@ class Profile:
         if not factions and target.get("faction") and target.get("faction") != "None":
             factions = [target.get("faction")]
         landmass, places = _location_parts(location)
+        hears = cyrodiil_world.hears_from(target, location)
         if target.get("home"):
             # The game says where they are from: they know that place, not the one they are visiting.
             landmass, places = "cyrodiil", cyrodiil_world.home_places(target, location)
@@ -117,6 +131,7 @@ class Profile:
         return cls(race=target.get("race", ""), class_name=target.get("class", ""), factions=factions,
                    skills=target.get("skills"), major_skills=target.get("major_skills"),
                    minor_skills=target.get("minor_skills"), landmass=landmass, places=places,
+                   hears=hears, close=hears <= 1,
                    world=(location or {}).get("world") if isinstance(location, dict) else "")
 
     @classmethod
@@ -344,6 +359,7 @@ class Library:
         return result
 
     def may_know(self, entry, profile, levels, quests=None):
+        quests = profile.heard(quests)
         if entry.quest and not _quest_reached(entry.quest, quests):
             return False
         if entry.until and _quest_reached(entry.until, quests, any_of=True):
@@ -394,6 +410,12 @@ class Library:
         scored.sort(key=lambda t: t[:4])
         return always + [t[4] for t in scored[:MAX_ENTRIES]]
 
+    @staticmethod
+    def news(profile, quests):
+        """The Emperor's death, for those it has reached. Always there: everybody talks of it."""
+        stage = (profile.heard(quests) or {}).get(cyrodiil_world.EMPEROR_DEAD)
+        return cyrodiil_world.news_lines(int(stage), profile.close, profile.narrator) if stage else []
+
     def prompt_lines(self, profile, talk, quests=None):
         """The '### What You Know' section for an NPC prompt (always has the cutoff)."""
         levels = self.expertise.levels(profile)
@@ -404,6 +426,7 @@ class Library:
         else:
             lines.append(CUTOFF_LINE)
             lines.extend(self.expertise.note(levels))
+        lines.extend(self.news(profile, quests))
         if entries:
             lines.append("Facts you know that bear on this conversation (use them naturally, in your own words, only if relevant):")
             lines.extend(f"- {e.text}" for e in entries)

@@ -16,6 +16,7 @@ STRENGTH_DEFAULT = 1.0
 DAILY_DEFAULT = 20
 
 _TAG = re.compile(r"\[\s*DISPOSITION\b\s*[:=]?\s*([+\-]?)\s*(\d+)?[^\]\[]*\]", re.IGNORECASE)
+_TAG_LIKE = re.compile(r"\[\s*DISPOSITION\b[^\]\[]*\]", re.IGNORECASE)
 _CUT_TAG = re.compile(r"\[\s*DISPOSITION\b[^\]]*$", re.IGNORECASE)     # the reply ended mid-tag
 # Lines that can't move anyone: no second call for these when the tag is missing.
 _IDLE = re.compile(r"^(hi|hello|hey|greetings|good (day|morning|evening|afternoon)|yes|no|yeah|aye|nay|ok|okay|sure|"
@@ -65,22 +66,29 @@ def rules():
             "- The number must fit what you say. Never mention the tag or the number in words.", ""]
 
 
+def plain_minus(text):
+    """Typographic minus signs and hyphens as '-'. Without this, "\u22123" loses its sign and an insult pleases."""
+    return re.sub("[\u2010-\u2013\u2212\u02d7\ufe58\ufe63\uff0d]", "-", str(text or ""))
+
+
 def take_tag(reply):
-    """Remove the tag from the reply; return (reply, score or None)."""
+    """Remove the tag from the reply; return (reply, score or None). A number outside -10 to 10 is no score
+    (some models write the new total, "[DISPOSITION: 55]"): None, so the second call is made."""
     if not reply:
         return reply, None
     score = None
+    reply = _TAG_LIKE.sub(lambda m: plain_minus(m.group(0)).replace("\u2014", "-"), reply)
     for sign, digits in _TAG.findall(reply):
         if digits:
-            score = clamp(-int(digits) if sign == "-" else int(digits))
+            score = in_range(-int(digits) if sign == "-" else int(digits))
     cleaned = _CUT_TAG.sub("", _TAG.sub("", reply))
     if cleaned != reply:
         reply = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
     return reply, score
 
 
-def clamp(score):
-    return max(-MAX_SCORE, min(MAX_SCORE, score))
+def in_range(score):
+    return score if -MAX_SCORE <= score <= MAX_SCORE else None
 
 
 # ── safety net: the reply has no tag ────────────────────────────────────────
@@ -111,10 +119,13 @@ def extraction_prompt(exchange, npc_name, target, personality=""):
 
 
 def parse_extraction(text):
-    m = re.search(r"(?<![\d.])([+\-]?)\s*(\d{1,3})(?![\d.]*\d)", str(text or ""))
+    """The score in the second call's answer, or None: no number, or one outside -10 to 10."""
+    text = re.sub(r"\bminus\s+(?=\d)", "-", plain_minus(text).replace("\u2014", " - "), flags=re.IGNORECASE)
+    text = re.sub(r"-10\s*(?:to|\.\.+)\s*\+?10\b", "", text)       # the scale, repeated
+    m = re.search(r"(?<![\d.])([+\-]?)\s*(\d+)(?![\d.]*\d)", text)
     if not m:
         return None
-    return clamp(-int(m.group(2)) if m.group(1) == "-" else int(m.group(2)))
+    return in_range(-int(m.group(2)) if m.group(1) == "-" else int(m.group(2)))
 
 
 # ── from score to points ────────────────────────────────────────────────────

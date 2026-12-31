@@ -1050,6 +1050,11 @@ def player_quest_stages(world_id):
             return {str(k).lower(): v for k, v in quests.items()}
     return {}
 
+def knows_of_his_death(world_id, profile):
+    """False only if the Emperor of the Cyrodiil mod is dead and this person hasn't heard."""
+    quests = player_quest_stages(world_id)
+    return not quests.get(cyrodiil_world.EMPEROR_DEAD) or bool(profile.heard(quests).get(cyrodiil_world.EMPEROR_DEAD))
+
 def lore_lines_for(world_id, profile, talk, speaker=""):
     """The '### What You Know' prompt section for one speaker (see lore.py)."""
     try:
@@ -1202,10 +1207,12 @@ def quest_givers():
     return data["_quest_giver_set"]
 
 def follower_duty_reason(t):
-    """Why this NPC can't leave, or None. Quest-givers, story-essential NPCs and NPCs with
+    """Why this NPC can't leave, or None. The Emperor and his council (Cyrodiil mod), quest-givers, story-essential NPCs and NPCs with
     a script of their own stay put; shared generic scripts don't count. Trainers may come
     along (the user's call, Dec 2026: losing a trainer for a while breaks nothing)."""
     rid = str(t.get("id") or "").lower()
+    if cyrodiil_world.stays_put(t):
+        return cyrodiil_world.stays_put(t)
     if t.get("is_essential") or (rid and rid in quest_givers()):
         return "you have important business here that you cannot leave"
     script = str(t.get("mwscript") or "")
@@ -1236,7 +1243,11 @@ def follower_rules(world_id, target_stats):
         count = 0
     state = t.get("follower_state")
     lines = ["### Travelling With The Player"]
-    if state == "follow":
+    if state in ("follow", "wait") and cyrodiil_world.stays_put(t):      # recruited before 1.4.0 knew better
+        lines += [f"- You came along with the player, but that was a mistake: {cyrodiil_world.stays_put(t)}. "
+                  "Say in character that you are going back, and add the tag [DISMISS] to your reply."]
+        allowed = {"dismiss"}
+    elif state == "follow":
         lines += ["- You are travelling with the player as their companion.",
                   "- If they ask you to wait or stay somewhere, agree and add the tag [WAIT] to your reply.",
                   "- If they release you, send you home or part ways with you, agree and add [DISMISS]."]
@@ -1330,6 +1341,12 @@ def lore_texts_for(world_id, profiles, talk):
         lib = lore.library()
         quests = player_quest_stages(world_id)
         seen = set()
+        # People who are talking to each other share the news: the best informed tells the rest.
+        hears = min((p.hears for p in profiles), default=1)
+        for profile in profiles:
+            profile.hears = hears
+        if profiles:
+            texts.extend(lib.news(profiles[0], quests))
         for profile in profiles:
             for e in lib.select(profile, talk, quests):
                 if e.id not in seen:
@@ -1636,6 +1653,7 @@ def clean_utf8_to_ansi(text):
     if not text:
         return ""
     replacements = {
+        "\u2212": "-", "\u2010": "-", "\u2011": "-", "\u2012": "-", "\ufe63": "-", "\uff0d": "-",
         "\u2019": "'",
         "\u2018": "'",
         "\u201c": '"',
@@ -2051,7 +2069,9 @@ def handle_listen_to_conversation(api_key, model_name, world_id, request_data):
     recent_talk = " ".join(m.get("text", "") for m in listen_mem["short_term"][-4:] if isinstance(m, dict))
     search_query = f"{' '.join(npc_names)} {recent_talk} {env_context}"
     location = prompt_generator._location_for_world(world_id)
-    profiles = [lore.Profile.from_target(p, location) for p in participants if isinstance(p, dict)]
+    profiles = [lore.Profile.from_target(cyrodiil_world.take_home(p), location) for p in participants if isinstance(p, dict)]
+    if not any(knows_of_his_death(world_id, p) for p in profiles):
+        action_log, quest_log = cyrodiil_world.without_his_death(action_log), cyrodiil_world.without_his_death(quest_log)
     custom_lore_entries = lore_texts_for(world_id, profiles, search_query)
     db_ref_entries = []
 
@@ -2375,7 +2395,8 @@ def update_environment_from_payload(world_id, request_data):
     if isinstance(incoming_player, dict) and incoming_player:
         # If incoming has rich data or existing is empty, merge keys
         for k, v in incoming_player.items():
-            if v is not None and v != "" and v != {} and v != []:
+            # An empty journal is news too: an earlier save was loaded.
+            if k == "quests" or v is not None and v != "" and v != {} and v != []:
                 final_player[k] = v
             elif k not in final_player:
                 final_player[k] = v
@@ -2431,7 +2452,7 @@ def update_environment_from_payload(world_id, request_data):
 
     final_target = dict(existing_entity.get("target", {}))
     if isinstance(incoming_target, dict) and incoming_target:
-        final_target = cyrodiil_world.take_home(incoming_target)
+        final_target = cyrodiil_world.mark_post(cyrodiil_world.take_home(incoming_target), final_player.get("location"))
 
     # Save entity_tracker.json
     entity_payload = {
@@ -2537,6 +2558,9 @@ def _process_request_impl(api_key, model_name, payload):
     if command == "record_event":
         event_text = request_data.get("event")
         update_environment_from_payload(world_id, request_data)
+        if cyrodiil_world.tells_his_death(event_text):
+            print("[LORE] The Emperor is dead. The news spreads by itself (CYP_emperor_dead); not added to the player's known deeds.")
+            return json.dumps({"status": "ok"})
 
         action_log = load_action_log(world_id)
         action_log["short_term"].append(event_text)
@@ -2659,13 +2683,17 @@ def _process_request_impl(api_key, model_name, payload):
     except Exception as e:
         print(f"[LANDMASS] Failed to resolve location: {e}")
         loc_info = None
-    sys_prompt_str = prompt_generator.build_npc_prompt(npc_id, npc_name, entity_type, dm_prompt, display_name, pers_summary, pers_goals, custom_sys_prompt, env_context, npc_mem, action_log, quest_log, configs, location=loc_info)
+    known_log, known_quests, global_memory = action_log, quest_log, narrator_mem.get("permanent_entries", [])
+    if npc_id != "Narrator" and not knows_of_his_death(
+            world_id, lore.Profile.from_target(load_target_stats_from_env(world_id, npc_id), loc_info)):
+        known_log, known_quests, global_memory = (cyrodiil_world.without_his_death(x) for x in (action_log, quest_log, global_memory))
+    sys_prompt_str = prompt_generator.build_npc_prompt(npc_id, npc_name, entity_type, dm_prompt, display_name, pers_summary, pers_goals, custom_sys_prompt, env_context, npc_mem, known_log, known_quests, configs, location=loc_info)
     
     sys_prompt_lines = [sys_prompt_str]
     env_player = load_player_from_env(world_id)
     game_time = game_time_of(env_player)
     sys_prompt_lines.extend(meetups.now_line(game_time))
-    global_rag = retrieve_relevant_narrative(prompt, narrator_mem.get("permanent_entries", []))
+    global_rag = retrieve_relevant_narrative(prompt, global_memory)
     if global_rag:
         sys_prompt_lines.append("### Relevant Global Knowledge")
         for entry in global_rag:

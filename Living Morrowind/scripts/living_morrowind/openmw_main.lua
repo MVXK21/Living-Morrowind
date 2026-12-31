@@ -1947,6 +1947,10 @@ return {
         LMM_State = function(data)
             pcall(sentSer.setMeetupStates, data)
         end,
+        -- News of the Cyrodiil mod (sent_global.lua)
+        LMW_News = function(data)
+            pcall(sentSer.setNews, data)
+        end,
         LMD_Changed = function(data)
             pcall(function()
                 local text

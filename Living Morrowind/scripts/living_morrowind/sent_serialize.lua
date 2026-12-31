@@ -404,9 +404,17 @@ function serialize.getMeetupOutcome(actor)
     return actor and meetupOutcomes[actor.id] or nil
 end
 
--- The player's journal: { quest_id = stage } for every started quest.
+-- How far the news of the Emperor's death has come (Cyrodiil mod; 0 = he lives), see sent_global.lua.
+local emperorDead = 0
+
+function serialize.setNews(data)
+    emperorDead = math.floor(tonumber(data and data.emperorDead) or 0)
+end
+
+-- The player's journal: { quest_id = stage } for every started quest, and that news in the same form.
 function serialize.getQuestStages()
     local stages = {}
+    if emperorDead > 0 then stages.cyp_emperor_dead = emperorDead end
     pcall(function()
         for id, quest in pairs(types.Player.quests(self)) do
             local stage = quest.stage

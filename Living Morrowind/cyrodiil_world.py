@@ -541,7 +541,7 @@ def resolve(player, loc):
         settlement = f"{landmass_title(town)}, {settlement}" if settlement else landmass_title(town)
     return {
         "landmass": "cyrodiil", "world": "cyrodiil", "profile": profile_for(zone), "cell": cell, "settlement": settlement,
-        "region_id": region.lower(), "region": region, "zone": zone, "side": AREAS[zone]["side"] if zone in AREAS else "",
+        "region_id": region.lower(), "region": region, "zone": zone, "cell_id": "" if outside else str(cyr.get("cell") or "").lower(), "side": AREAS[zone]["side"] if zone in AREAS else "",
         "is_exterior": outside, "weather": loc.get("weather") or "", "near": near, "source": "Cyrodiil for OpenMW",
     }
 
@@ -580,6 +580,117 @@ def take_home(target):
     if home:
         out["home"], out["home_zone"] = home
     return out
+
+
+# ── the Emperor, his council and his death ──────────────────────────────────
+# Cyrodiil's council.lua seats these people (seat.lua) and would pull them back to their chairs.
+# They have no script of Morrowind's kind, so nothing else tells that they can't come along.
+
+EMPEROR = "cyp_emperoruriel"
+COUNCIL_ROOM = "014684"
+_THRONE_GUARDS = {"cyp_guard_imperialcity_cha_mw", "cyp_guard_imperialcity_cha_fw"}    # they serve elsewhere too
+
+# The mod's global CYP_emperor_dead, sent by the game among the journal stages: how far the news has come.
+# 0 he lives; 1 at once; 2 after 1 day; 3 after 3; 4 after 5; 5 after 14.
+EMPEROR_DEAD = "cyp_emperor_dead"
+_SINCE = {1: "less than a day ago", 2: "a day or two ago", 3: "a few days ago", 4: "one or two weeks ago", 5: "some weeks ago"}
+
+
+def _id(target):
+    return str((target or {}).get("id") or "").strip().lower() if isinstance(target, dict) else ""
+
+
+def _councilor(rid):
+    return rid == "cyp_ocato" or rid.startswith("cyp_council_")
+
+
+def _in_council_room(location):
+    """location: what the game sent (loc['cyr']) or what resolve() made of it (cell_id)."""
+    if not isinstance(location, dict):
+        return False
+    cyr = location.get("cyr") if isinstance(location.get("cyr"), dict) else {}
+    return str(cyr.get("cell") or location.get("cell_id") or "").lower() == COUNCIL_ROOM
+
+
+def mark_post(target, location):
+    """target['at_post'] for the guards beside the throne: their kind walks the city as well."""
+    if _id(target) in _THRONE_GUARDS and _in_council_room(location):
+        return dict(target, at_post=True)
+    return target
+
+
+def stays_put(target):
+    """Why this person never leaves with the player or meets them elsewhere, or None."""
+    rid = _id(target)
+    if rid == EMPEROR:
+        return "you are the Emperor, your place is in the White-Gold Tower, and you go nowhere with petitioners"
+    if _councilor(rid):
+        return "you sit on the Elder Council and your place is in the council chamber of the White-Gold Tower"
+    if rid in _THRONE_GUARDS and target.get("at_post"):
+        return "you stand guard beside the throne and may not leave your post"
+    return None
+
+
+def hears_from(target, location):
+    """From which stage of EMPEROR_DEAD on this person knows, as in the mod's own dialogue (its tools/talk.py):
+    the council 1, the Imperial City and the captains 2, the other cities 4, the countryside 5. Also: whoever
+    travels with the player or is in the council chamber 1, visitors like the place they are in, other lands 5."""
+    target = target if isinstance(target, dict) else {}
+    location = location if isinstance(location, dict) else {}
+    rid = _id(target)
+    if _councilor(rid) or _in_council_room(location) or target.get("follower_state") in ("follow", "wait"):
+        return 1
+    if rid.startswith("cyp_captain_"):
+        return 2
+    towns = [str(target.get("home") or "").lower()]
+    if location.get("world") == "cyrodiil":
+        towns.append(str(location.get("settlement") or "").split(",")[0].strip().lower())
+    if any(t.startswith("imperial city") for t in towns):
+        return 2
+    return 4 if any(t in _TOWN_ZONE and not t.startswith("the ") for t in towns) else 5
+
+
+def news_lines(stage, close=False, narrator=False):
+    """Prompt lines for someone who knows that the Emperor is dead. close: of the council or there with the player."""
+    if not stage:
+        return []
+    line = (f"GREAT NEWS OF THESE DAYS: Emperor Uriel Septim VII is dead, killed in the council chamber of the White-Gold Tower "
+            f"{_SINCE.get(stage, _SINCE[5])}. If anything else here sounds as if he were alive, it is out of date. Nobody has "
+            "been named to follow him; High Chancellor Ocato and the Elder Council govern.")
+    if narrator:
+        pass
+    elif close:
+        line += " The reports of that day contradict each other, and the player is named in some of them."
+    else:
+        line += " Every account of the killing is different, and you do not know who did it."
+    return [line]
+
+
+def tells_his_death(event):
+    """Is this entry for the player's deeds the Emperor's death? Everybody reads those deeds at once, so it stays out."""
+    return bool(re.search(r"\buriel septim\b.*\b(was killed by|died|drowned)\b", str(event or ""), re.IGNORECASE))
+
+
+_HIM = re.compile(r"\b(emperor|uriel|majesty)\b", re.IGNORECASE)
+_DEAD = re.compile(r"\b(dead|died|death|dies|kill\w*|slain|slay\w*|slew|murder\w*|assassin\w*|regicide|late emperor|empty throne|"
+                   r"throne (is|stands|was) empty)\b", re.IGNORECASE)
+
+
+def _tells(text):
+    return bool(_HIM.search(text) and _DEAD.search(text))
+
+
+def without_his_death(value):
+    """Shared chronicles (a text, a list or a log) without what gives his death away, for those who haven't heard."""
+    if isinstance(value, str):
+        if not _tells(value):
+            return value
+        return " ".join(s for s in re.split(r"(?<=[.!?])\s+", value) if not _tells(s))
+    if isinstance(value, list):
+        return [v for v in value if not _tells(str(v))]
+    if isinstance(value, dict):
+        return {k: without_his_death(v) for k, v in value.items()}
+    return value
 
 
 def home_places(target, location):

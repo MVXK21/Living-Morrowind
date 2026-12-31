@@ -211,8 +211,25 @@ meetups.releaseFollower = followers.release
 meetups.rejoin = function(actor)
     followers.eventHandlers.LMF_Command({ actor = actor, action = "follow" })
 end
+-- The Emperor's death (Cyrodiil mod): its global CYP_emperor_dead says how far the news has come.
+-- Only global scripts can read it. Said again now and then, in case the player's script wasn't there yet.
+local newsWait, newsSaid, newsAge = 0, 0, 0
+local function news(dt)
+    newsWait, newsAge = newsWait + dt, newsAge + dt
+    if newsWait < 0.5 then return end
+    newsWait = 0
+    local player = world.players and world.players[1]
+    if not player then return end
+    local ok, stage = pcall(function() return world.mwscript.getGlobalVariables(player).cyp_emperor_dead end)
+    stage = ok and tonumber(stage) or 0
+    if stage ~= newsSaid or (stage > 0 and newsAge > 5) then
+        newsSaid, newsAge = stage, 0
+        player:sendEvent("LMW_News", { emperorDead = stage })
+    end
+end
+
 handlers.engineHandlers = {
-    onUpdate = function(dt) followers.onUpdate(dt); meetups.onUpdate(dt) end,
+    onUpdate = function(dt) followers.onUpdate(dt); meetups.onUpdate(dt); news(dt) end,
     onSave = function() return { followers = followers.onSave(), meetups = meetups.onSave(),
                                disposition = disposition.onSave() } end,
     onLoad = function(data)

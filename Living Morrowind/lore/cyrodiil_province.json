@@ -1389,7 +1389,103 @@
         "palace"
       ],
       "known_by": "land:cyrodiil",
-      "depth": "common"
+      "depth": "common",
+      "until": "CYP_emperor_dead:1"
+    },
+    {
+      "id": "cyp-emperor-killed",
+      "text": "The Emperor was killed in his own tower, with guards on both sides of him and, people say, the whole council looking on. Everybody tells it differently, and he is dead in every telling.",
+      "keywords": [
+        "emperor",
+        "uriel",
+        "uriel septim",
+        "killed",
+        "murder",
+        "murdered",
+        "dead",
+        "death",
+        "news",
+        "rumour",
+        "rumours",
+        "rumor",
+        "rumors"
+      ],
+      "known_by": "everyone",
+      "depth": "common",
+      "quest": "CYP_emperor_dead:1"
+    },
+    {
+      "id": "cyp-dragonfires-out",
+      "text": "The Dragonfires in the temple of the Imperial City have gone dark. They do when an Emperor dies, and the next one lights them again.",
+      "keywords": [
+        "dragonfires",
+        "dragonfire",
+        "temple",
+        "emperor",
+        "omen",
+        "heir",
+        "successor"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "quest": "CYP_emperor_dead:1"
+    },
+    {
+      "id": "cyp-council-shut",
+      "text": "The council chamber is closed for three days while the Emperor lies in state.",
+      "keywords": [
+        "council",
+        "elder council",
+        "council chamber",
+        "palace",
+        "funeral",
+        "ocato"
+      ],
+      "known_by": "locals:Imperial City",
+      "depth": "common",
+      "quest": "CYP_emperor_dead:1",
+      "until": "CYP_emperor_dead:3"
+    },
+    {
+      "id": "cyp-council-alone",
+      "text": "The Elder Council meets again below an empty throne, with High Chancellor Ocato presiding. Nobody has said who comes next, and nobody has said why.",
+      "keywords": [
+        "council",
+        "elder council",
+        "ocato",
+        "chancellor",
+        "throne",
+        "heir",
+        "heirs",
+        "successor",
+        "succession",
+        "emperor",
+        "who rules"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "quest": "CYP_emperor_dead:3"
+    },
+    {
+      "id": "cyp-after-emperor",
+      "text": "Since the Emperor died, traders ask more for everything, towns have doubled their watch, and hired blades have never had so much work.",
+      "keywords": [
+        "prices",
+        "trade",
+        "trader",
+        "traders",
+        "watch",
+        "guards",
+        "mercenary",
+        "mercenaries",
+        "times",
+        "trouble",
+        "empire",
+        "future"
+      ],
+      "known_by": "land:cyrodiil",
+      "depth": "common",
+      "quest": "CYP_emperor_dead:4"
     },
     {
       "id": "cyp-heirs",
