@@ -4,12 +4,11 @@ AI-driven NPCs, creatures and narrator for **OpenMW**, packaged as a drop-in **M
 
 Talk to anyone in the world in your own words, right inside the normal dialogue menu. NPCs remember you, react to your gear, bounty, deeds and surroundings, trade and hand over items, travel with you and meet you where you ask, and an evolving narrator chronicles your journey.
 
-## What's new in 1.4.0 (in development)
+## What's new in 1.4.0
 
-This version is in the repository but not released yet; the [Releases](../../releases) page still has 1.3.1.
-
-- **Win people over by talking.** What you say in chat now changes an NPC's real disposition toward you, up or down, judged by who they are and what they know of you. It is an alternative to the Persuasion menu, bribes and charm spells. See [Winning people over](#winning-people-over).
-- **Cyrodiil.** Living Morrowind works with [Cyrodiil: Starry Heart of Nirn](https://github.com/MVXK21/cyrodiil-for-openmw): its people know their towns, homes and lore, and followers and meetings work there. Nothing to set up, and the mod isn't required. See [below](#cyrodiil-starry-heart-of-nirn).
+- **Win people over by talking.** What you say in chat now changes an NPC's real disposition toward you, up or down. They judge your words as the person they are, with what they know and remember of you, so a compliment that pleases one can annoy another. It is an alternative to the Persuasion menu, bribes and charm spells, and it counts for everything disposition counts for: prices, services, and whether they will travel with you or meet you. See [Winning people over](#winning-people-over).
+- **With sensible limits.** You can win at most 20 points per NPC per game day, less as you near 100, and repeated flattery backfires. Losses have no limit. Speechcraft and Personality help a little, and winning someone over trains Speechcraft. You can change the strength and the daily limit, or turn it off, in the `.env` file.
+- **Ready for Cyrodiil.** Living Morrowind works with my other mod, [Cyrodiil: Starry Heart of Nirn](https://github.com/MVXK21/cyrodiil-for-openmw) (Cyrodiil for OpenMW). Its people know their towns, homes, lore and news, and followers and meetings work there. Nothing to set up, and you don't need it: without it nothing changes. See [below](#cyrodiil-starry-heart-of-nirn).
 
 ## What's new in 1.3.1
 
@@ -202,7 +201,7 @@ See [`Living Morrowind/README.txt`](Living%20Morrowind/README.txt) for customiza
 ## Building a release
 
 ```
-python build_release.py 1.3.1
+python build_release.py 1.4.0
 ```
 
 ## Credits

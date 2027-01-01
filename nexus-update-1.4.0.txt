@@ -1,0 +1,56 @@
+LIVING MORROWIND 1.4.0: NEXUS UPDATE NOTES
+==========================================
+
+File to upload:  dist/Living Morrowind 1.4.0 Nexus.zip
+
+
+1. CHANGELOG (paste into the 1.4.0 changelog on Nexus)
+------------------------------------------------------
+
+- New: what you say in chat changes an NPC's real disposition toward you, up or down, judged by who they are and what they know of you.
+- At most 20 points can be won per NPC per game day, and gains shrink near 100. Losses have no limit.
+- Speechcraft and Personality help a little, and winning someone over trains Speechcraft.
+- New settings in .env: DISPOSITION_STRENGTH (1 is normal, 0 turns it off, up to 3) and DISPOSITION_DAILY_MAX (20).
+- If the AI leaves out its hidden score, one small extra AI request asks for it. Some models need this often.
+- New: support for Cyrodiil: Starry Heart of Nirn (Cyrodiil for OpenMW), with places, homes, lore, followers and meetings. Not required.
+
+
+2. WHAT'S NEW SECTION (paste into the description, above "What's new in 1.3.1")
+------------------------------------------------------------------------------
+
+Paste only this section. Replacing the whole page with nexus-description.txt would remove the
+"build your own adventures" text you added on Nexus, which isn't in that file.
+
+[size=5][b]What's new in 1.4.0[/b][/size]
+
+[list]
+[*][b]Win people over by talking.[/b] What you say in chat now changes an NPC's real disposition toward you, up or down. They judge your words as the person they are, with what they know and remember of you, so a compliment that pleases one can annoy another. It is an alternative to the Persuasion menu, bribes and charm spells, and it counts for everything disposition counts for: prices, services, and whether they will travel with you or meet you.
+[*][b]With sensible limits.[/b] You can win at most 20 points per NPC per game day, less as you near 100, and repeated flattery backfires. Losses have no limit. Speechcraft and Personality help a little, and winning someone over trains Speechcraft. You can change the strength and the daily limit, or turn it off, in the .env file.
+[*][b]Ready for Cyrodiil.[/b] Living Morrowind works with my other mod, [url=https://github.com/MVXK21/cyrodiil-for-openmw]Cyrodiil: Starry Heart of Nirn[/url] (Cyrodiil for OpenMW). Its people know their towns, homes, lore and news, and followers and meetings work there. Nothing to set up, and you don't need it: without it nothing changes.
+[/list]
+
+
+3. UPLOADING TO NEXUS (for you)
+-------------------------------
+
+1. In the file manager, add a new file:
+   - File: dist/Living Morrowind 1.4.0 Nexus.zip
+   - Name: Living Morrowind 1.4.0
+   - Version: 1.4.0
+   - Category: Main file
+   - Mark it as an update of the previous main file so the old one moves to Old versions.
+2. Set the mod's version to 1.4.0.
+3. Add the changelog and the "What's new in 1.4.0" section above. The summary stays the same.
+
+
+4. UPDATING FROM 1.3.1 (for players)
+------------------------------------
+
+1. Close OpenMW and the Living Morrowind window.
+2. In MO2, install the new zip and choose Merge when asked, not Replace, to keep NPC memories and your API key.
+3. Start "Start Living Morrowind.py" again, then launch the game.
+
+No database or save cleanup is needed.
+
+Travelers of Morrowind - Living Morrowind Patch: it must be updated for 1.4.0. Older versions of the patch replace
+five scripts with 1.3.1 ones, so its users get no disposition changes and no full Cyrodiil support until then.
