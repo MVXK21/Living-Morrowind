@@ -1194,9 +1194,10 @@ def game_time_of(player):
         return None
 
 # Scripts many ordinary NPCs share, which say nothing about duties: Tamriel Data's
-# T_ScNpc_* (on 99% of Tamriel Rebuilt NPCs, including every guild member) and
-# vanilla nolore / Sound_Flies. Slave scripts still count as duties.
-_GENERIC_NPC_SCRIPT = re.compile(r"^(t_scnpc_\w*|nolore|sound_flies)$", re.IGNORECASE)
+# T_ScNpc_* (on 99% of Tamriel Rebuilt NPCs, including every guild member), vanilla
+# nolore / Sound_Flies, and the Cyrodiil mod's CYP_mark_* (since 0.7.7: they only tell
+# dialogue which guild someone belongs to). Slave scripts still count as duties.
+_GENERIC_NPC_SCRIPT = re.compile(r"^(t_scnpc_\w*|cyp_mark_\w*|nolore|sound_flies)$", re.IGNORECASE)
 
 def quest_givers():
     """Record ids of NPCs with their own journal-updating dialogue, from the map
